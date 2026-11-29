@@ -11,7 +11,8 @@
 <hr />
 
 <form id="formSeguro" action="@{Seguros.salvar}" method="post" class="col-lg-8">  
-      <input type="hidden" name="seguro.id" value="${seguro?.id}" />
+	<input type="hidden" name="veiculo.id" value="${veiculo?.id}" /> 
+	 <input type="hidden" name="seguro.id" value="${seguro?.id}" />
         <ul class="nav nav-tabs mb-3" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" type="button" data-bs-toggle="tab" data-bs-target="#aba-veiculo" role="tab">Veículo</button>
@@ -25,71 +26,71 @@
                 <div class="row g-3">
     <div class="col-md-4">
         <label for="placa" class="form-label">Placa do veículo</label>
-        <input id="placa" type="text" name="seguro.placa"
-            value="${seguro?.placa}"
-            class="form-control ${play.data.validation.Validation.hasError('seguro.placa') ? 'is-invalid' : ''}"
+        <input id="placa" type="text" name="veiculo.placa"
+            value="${veiculo?.placa}"
+            class="form-control ${play.data.validation.Validation.hasError('veiculo.placa') ? 'is-invalid' : ''}"
             placeholder="ABC1D23" maxlength="7"
             pattern="[A-Za-z]{3}[0-9][A-Za-z][0-9]{2}" required />
-        #{if play.data.validation.Validation.hasError('seguro.placa')}
+        #{if play.data.validation.Validation.hasError('veiculo.placa')}
             <div class="invalid-feedback">
-                ${play.data.validation.Validation.error('seguro.placa').message()}
+                ${play.data.validation.Validation.error('veiculo.placa').message()}
             </div>
         #{/if}
     </div>
 
     <div class="col-md-4">
         <label for="marca" class="form-label">Marca</label>
-        <input id="marca" type="text" name="seguro.marca"
-            value="${seguro?.marca}"
-            class="form-control ${play.data.validation.Validation.hasError('seguro.marca') ? 'is-invalid' : ''}"
+        <input id="marca" type="text" name="veiculo.marca"
+            value="${veiculo?.marca}"
+            class="form-control ${play.data.validation.Validation.hasError('veiculo.marca') ? 'is-invalid' : ''}"
             required />
-        #{if play.data.validation.Validation.hasError('seguro.marca')}
+        #{if play.data.validation.Validation.hasError('veiculo.marca')}
             <div class="invalid-feedback">
-                ${play.data.validation.Validation.error('seguro.marca').message()}
+                ${play.data.validation.Validation.error('veiculo.marca').message()}
             </div>
         #{/if}
     </div>
 
     <div class="col-md-4">
         <label for="modelo" class="form-label">Modelo do veículo</label>
-        <input id="modelo" type="text" name="seguro.modelo"
-            value="${seguro?.modelo}"
-            class="form-control ${play.data.validation.Validation.hasError('seguro.modelo') ? 'is-invalid' : ''}"
+        <input id="modelo" type="text" name="veiculo.modelo"
+            value="${veiculo?.modelo}"
+            class="form-control ${play.data.validation.Validation.hasError('veiculo.modelo') ? 'is-invalid' : ''}"
             required />
-        #{if play.data.validation.Validation.hasError('seguro.modelo')}
+        #{if play.data.validation.Validation.hasError('veiculo.modelo')}
             <div class="invalid-feedback">
-                ${play.data.validation.Validation.error('seguro.modelo').message()}
+                ${play.data.validation.Validation.error('veiculo.modelo').message()}
             </div>
         #{/if}
     </div>
 
     <div class="col-md-6">
         <label for="anoFabricacao" class="form-label">Ano de fabricação</label>
-        <input id="anoFabricacao" type="number" name="seguro.anoFabricacao"
-            value="${seguro?.anoFabricacao}"
-            class="form-control ${play.data.validation.Validation.hasError('seguro.anoFabricacao') ? 'is-invalid' : ''}"
+        <input id="anoFabricacao" type="number" name="veiculo.anoFabricacao"
+            value="${veiculo?.anoFabricacao}"
+            class="form-control ${play.data.validation.Validation.hasError('veiculo.anoFabricacao') ? 'is-invalid' : ''}"
             min="1900" step="1" required />
-        #{if play.data.validation.Validation.hasError('seguro.anoFabricacao')}
+        #{if play.data.validation.Validation.hasError('veiculo.anoFabricacao')}
             <div class="invalid-feedback">
-                ${play.data.validation.Validation.error('seguro.anoFabricacao').message()}
+                ${play.data.validation.Validation.error('veiculo.anoFabricacao').message()}
             </div>
         #{/if}
     </div>
 
     <div class="col-md-6">
         <label for="tipoVeiculo" class="form-label">Tipo de veículo</label>
-        <select id="tipoVeiculo" name="seguro.tipoVeiculo"
-            class="form-select ${play.data.validation.Validation.hasError('seguro.tipoVeiculo') ? 'is-invalid' : ''}"
+        <select id="tipoVeiculo" name="veiculo.tipoVeiculo"
+            class="form-select ${play.data.validation.Validation.hasError('veiculo.tipoVeiculo') ? 'is-invalid' : ''}"
             required>
             <option value="">Selecione o tipo...</option>
-            <option value="MOTO" ${seguro?.tipoVeiculo?.toString() == 'MOTO' ? 'selected' : ''}>Moto</option>
-            <option value="CARRO" ${seguro?.tipoVeiculo?.toString() == 'CARRO' ? 'selected' : ''}>Carro</option>
-            <option value="ONIBUS" ${seguro?.tipoVeiculo?.toString() == 'ONIBUS' ? 'selected' : ''}>Ônibus</option>
-            <option value="CAMINHAO" ${seguro?.tipoVeiculo?.toString() == 'CAMINHAO' ? 'selected' : ''}>Caminhão</option>
+            <option value="MOTO" ${veiculo?.tipoVeiculo?.toString() == 'MOTO' ? 'selected' : ''}>Moto</option>
+            <option value="CARRO" ${veiculo?.tipoVeiculo?.toString() == 'CARRO' ? 'selected' : ''}>Carro</option>
+            <option value="ONIBUS" ${veiculo?.tipoVeiculo?.toString() == 'ONIBUS' ? 'selected' : ''}>Ônibus</option>
+            <option value="CAMINHAO" ${veiculo?.tipoVeiculo?.toString() == 'CAMINHAO' ? 'selected' : ''}>Caminhão</option>
         </select>
-        #{if play.data.validation.Validation.hasError('seguro.tipoVeiculo')}
+        #{if play.data.validation.Validation.hasError('veiculo.tipoVeiculo')}
             <div class="invalid-feedback">
-                ${play.data.validation.Validation.error('seguro.tipoVeiculo').message()}
+                ${play.data.validation.Validation.error('veiculo.tipoVeiculo').message()}
             </div>
         #{/if}
     </div>
@@ -125,13 +126,13 @@
 
     <div class="col-md-6">
         <label for="valorVeiculo" class="form-label">Valor de avaliação do veículo (R$)</label>
-        <input id="valorVeiculo" type="number" name="seguro.valorVeiculo"
-            value="${seguro?.valorVeiculo}"
-            class="form-control ${play.data.validation.Validation.hasError('seguro.valorVeiculo') ? 'is-invalid' : ''}"
+        <input id="valorVeiculo" type="number" name="veiculo.valorVeiculo"
+            value="${veiculo?.valorVeiculo}"
+            class="form-control ${play.data.validation.Validation.hasError('veiculo.valorVeiculo') ? 'is-invalid' : ''}"
             min="1" step="0.01" required />
-        #{if play.data.validation.Validation.hasError('seguro.valorVeiculo')}
+        #{if play.data.validation.Validation.hasError('veiculo.valorVeiculo')}
             <div class="invalid-feedback">
-                ${play.data.validation.Validation.error('seguro.valorVeiculo').message()}
+                ${play.data.validation.Validation.error('veiculo.valorVeiculo').message()}
             </div>
         #{/if}
     </div>
@@ -175,19 +176,19 @@
         <div class="row g-3">
             <div class="col-md-3">
                 <label class="form-label">Nível de risco</label>
-                <input type="text" class="form-control" value="${seguro.nivelRisco ?: 'Não calculado'}" disabled />
+                <input type="text" class="form-control" value="${seguro.apolice?.nivelRisco ?: 'Não calculado'}" disabled />
             </div>
             <div class="col-md-3">
                 <label class="form-label">Tipo de franquia</label>
-                <input type="text" class="form-control" value="${seguro.tipoFranquia ?: 'Não calculado'}" disabled />
+                <input type="text" class="form-control" value="${seguro.apolice?.tipoFranquia ?: 'Não calculado'}" disabled />
             </div>
             <div class="col-md-3">
                 <label class="form-label">Valor da franquia</label>
-                <input type="text" class="form-control" value="R$ ${seguro.valorFranquia?.format('#,##0.00') ?: '-'}" disabled />
+                <input type="text" class="form-control" value="R$ ${seguro.apolice?.valorFranquia?.format('#,##0.00') ?: '-'}" disabled />
             </div>
             <div class="col-md-3">
                 <label class="form-label">Valor anual</label>
-                <input type="text" class="form-control" value="R$ ${seguro.valorAnual?.format('#,##0.00') ?: '-'}" disabled />
+                <input type="text" class="form-control" value="R$ ${seguro.apolice?.valorAnual?.format('#,##0.00') ?: '-'}" disabled />
             </div>
         </div>
     </div>

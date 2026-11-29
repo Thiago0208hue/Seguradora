@@ -31,11 +31,11 @@
 		#{list items:seguros, as:'s'}
 		<tr>
 			<td>${s.segurado?.nome ?: 'Não informado'}</td>
-			<td>${s.modelo}</td>
-			<td><span class="badge badge-placa">${s.placa}</span></td>
-			<td>${s.nivelRisco ?: '-'}</td>
-			<td class="text-end">R$ ${s.valorFranquia?.format('#,##0.00') ?: '-'}</td>
-			<td class="text-end">R$ ${s.valorAnual?.format('#,##0.00') ?: '-'}</td>
+			<td>${s.veiculo?.modelo}</td>
+			<td><span class="badge badge-placa">${s.veiculo?.placa}</span></td>
+			<td>${s.apolice?.nivelRisco ?: '-'}</td>
+			<td class="text-end">R$ ${s.apolice?.valorFranquia?.format('#,##0.00') ?: '-'}</td>
+			<td class="text-end">R$ ${s.apolice?.valorAnual?.format('#,##0.00') ?: '-'}</td>
 			<td class="text-end">
 				<a href="@{Seguros.detalhar(s.id)}" class="btn btn-sm btn-primary"><i class="bi bi-eye"></i></a>
 #{if session.perfil == 'ADMIN'}

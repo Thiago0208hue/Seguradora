@@ -34,23 +34,23 @@
 			<ul class="list-group list-group-flush">
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-credit-card-2-front"></i> Placa</span>
-					<span class="badge badge-placa">${seguro.placa}</span>
+					<span class="badge badge-placa">${seguro.veiculo?.placa}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-tag"></i> Marca</span>
-					<span>${seguro.marca ?: 'Não informado'}</span>
+					<span>${seguro.veiculo?.marca ?: 'Não informado'}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-car-front"></i> Modelo</span>
-					<span>${seguro.modelo ?: 'Não informado'}</span>
+					<span>${seguro.veiculo?.modelo ?: 'Não informado'}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-calendar3"></i> Ano de fabricação</span>
-					<span>${seguro.anoFabricacao ?: 'Não informado'}</span>
+					<span>${seguro.veiculo?.anoFabricacao ?: 'Não informado'}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-truck"></i> Tipo de veículo</span>
-					<span>${seguro.tipoVeiculo ?: 'Não informado'}</span>
+					<span>${seguro.veiculo?.tipoVeiculo ?: 'Não informado'}</span>
 				</li>
 			</ul>
 		</div>
@@ -75,11 +75,11 @@
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-speedometer2"></i> Nível de risco</span>
-					<span>${seguro.nivelRisco ?: 'Não calculado'}</span>
+					<span>${seguro.apolice?.nivelRisco ?: 'Não calculado'}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-percent"></i> Tipo de franquia</span>
-					<span>${seguro.tipoFranquia ?: 'Não calculado'}</span>
+					<span>${seguro.apolice?.tipoFranquia ?: 'Não calculado'}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-calendar-event"></i> Data de contratação</span>
@@ -87,15 +87,15 @@
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-cash"></i> Valor da franquia</span>
-					<span>R$ ${seguro.valorFranquia?.format('#,##0.00') ?: 'Não informado'}</span>
+					<span>R$ ${seguro.apolice?.valorFranquia?.format('#,##0.00') ?: 'Não informado'}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-cash-coin"></i> Valor anual do seguro</span>
-					<span>R$ ${seguro.valorAnual?.format('#,##0.00') ?: 'Não informado'}</span>
+					<span>R$ ${seguro.apolice?.valorAnual?.format('#,##0.00') ?: 'Não informado'}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-currency-dollar"></i> Avaliação do veículo</span>
-					<span>R$ ${seguro.valorVeiculo?.format('#,##0.00') ?: 'Não informado'}</span>
+					<span>R$ ${seguro.veiculo?.valorVeiculo?.format('#,##0.00') ?: 'Não informado'}</span>
 				</li>
 			</ul>
 		</div>

@@ -45,75 +45,57 @@ public class Segurados extends Controller {
 		render(segurado);
 	}
 
+	public static void salvar(Segurado segurado) {
 
-public static void salvar(Segurado segurado) {
+		String cpfLimpo = segurado.cpf == null ? "" : segurado.cpf.replaceAll("[^0-9]", "");
 
-    String cpfLimpo = segurado.cpf == null
-        ? ""
-        : segurado.cpf.replaceAll("[^0-9]", "");
+		String telefoneLimpo = segurado.telefone == null ? "" : segurado.telefone.replaceAll("[^0-9]", "");
 
-    String telefoneLimpo = segurado.telefone == null
-        ? ""
-        : segurado.telefone.replaceAll("[^0-9]", "");
+		segurado.cpf = cpfLimpo;
+		segurado.telefone = telefoneLimpo;
 
-    segurado.cpf = cpfLimpo;
-    segurado.telefone = telefoneLimpo;
+		if (segurado.nome != null) {
+			segurado.nome = segurado.nome.trim();
+		}
 
-    if (segurado.nome != null) {
-        segurado.nome = segurado.nome.trim();
-    }
+		if (segurado.email != null) {
+			segurado.email = segurado.email.trim().toLowerCase();
+		}
 
-    if (segurado.email != null) {
-        segurado.email = segurado.email.trim().toLowerCase();
-    }
+		validation.valid("segurado", segurado);
 
-    validation.valid("segurado", segurado);
+		if (validation.hasErrors()) {
+			renderTemplate("Segurados/form.html", segurado);
+			return;
+		}
 
-    if (validation.hasErrors()) {
-        renderTemplate("Segurados/form.html", segurado);
-        return;
-    }
+		List<Segurado> todos = Segurado.findAll();
 
-    
-    List<Segurado> todos = Segurado.findAll();
+		for (Segurado existente : todos) {
 
-    for (Segurado existente : todos) {
+			if (segurado.id != null && segurado.id.equals(existente.id)) {
+				continue;
+			}
 
-        if (segurado.id != null &&
-            segurado.id.equals(existente.id)) {
-            continue;
-        }
+			String cpfExistente = existente.cpf == null ? "" : existente.cpf.replaceAll("[^0-9]", "");
 
-        String cpfExistente = existente.cpf == null
-            ? ""
-            : existente.cpf.replaceAll("[^0-9]", "");
+			if (cpfLimpo.equals(cpfExistente)) {
+				validation.addError("segurado.cpf", "Já existe um segurado com esse CPF.");
 
-        if (cpfLimpo.equals(cpfExistente)) {
-            validation.addError(
-                "segurado.cpf",
-                "Já existe um segurado com esse CPF."
-            );
+				renderTemplate("Segurados/form.html", segurado);
+				return;
+			}
+		}
 
-            renderTemplate("Segurados/form.html", segurado);
-            return;
-        }
-    }
+		segurado.nome = segurado.nome.toUpperCase();
+		segurado.cpf = cpfLimpo.replaceAll("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");
+		segurado.telefone = telefoneLimpo.replaceAll("(\\d{2})(\\d{9})", "($1)$2");
 
-    segurado.nome = segurado.nome.toUpperCase();
-    segurado.cpf = cpfLimpo.replaceAll(
-        "(\\d{3})(\\d{3})(\\d{3})(\\d{2})",
-        "$1.$2.$3-$4"
-    );
-    segurado.telefone = telefoneLimpo.replaceAll(
-        "(\\d{2})(\\d{9})",
-        "($1)$2"
-    );
+		segurado.save();
 
-    segurado.save();
-
-    flash.success("Segurado cadastrado com sucesso!");
-    listar(null);
-}
+		flash.success("Segurado cadastrado com sucesso!");
+		listar(null);
+	}
 
 	public static void remover(Long id) {
 		Segurado segurado = Segurado.findById(id);
