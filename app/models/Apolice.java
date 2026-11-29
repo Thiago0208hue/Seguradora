@@ -82,9 +82,9 @@ public class Apolice extends Model {
 	}
 
 	private int pontosTipo(Veiculo v) {
-		if (v.tipoVeiculo == TipoVeiculo.CARRO) {
+		if (v.modelo.tipoVeiculo == TipoVeiculo.CARRO) {
 			return 0;
-		} else if (v.tipoVeiculo == TipoVeiculo.MOTO) {
+		} else if (v.modelo.tipoVeiculo == TipoVeiculo.MOTO) {
 			return 2;
 		}
 		return 1;

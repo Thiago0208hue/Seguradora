@@ -38,11 +38,11 @@
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-tag"></i> Marca</span>
-					<span>${seguro.veiculo?.marca ?: 'Não informado'}</span>
+					<span>${seguro.veiculo?.modelo?.marca?.nome ?: 'Não informado'}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-car-front"></i> Modelo</span>
-					<span>${seguro.veiculo?.modelo ?: 'Não informado'}</span>
+					<span>${seguro.veiculo?.modelo?.nome ?: 'Não informado'}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-calendar3"></i> Ano de fabricação</span>
@@ -50,7 +50,7 @@
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-truck"></i> Tipo de veículo</span>
-					<span>${seguro.veiculo?.tipoVeiculo ?: 'Não informado'}</span>
+					<span>${seguro.veiculo?.modelo?.tipoVeiculo ?: 'Não informado'}</span>
 				</li>
 			</ul>
 		</div>

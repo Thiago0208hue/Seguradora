@@ -31,7 +31,7 @@
 		#{list items:seguros, as:'s'}
 		<tr>
 			<td>${s.segurado?.nome ?: 'Não informado'}</td>
-			<td>${s.veiculo?.modelo}</td>
+			<td>${s.veiculo?.modelo?.nome}</td>
 			<td><span class="badge badge-placa">${s.veiculo?.placa}</span></td>
 			<td>${s.apolice?.nivelRisco ?: '-'}</td>
 			<td class="text-end">R$ ${s.apolice?.valorFranquia?.format('#,##0.00') ?: '-'}</td>

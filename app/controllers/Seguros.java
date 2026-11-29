@@ -5,6 +5,8 @@ import java.util.Calendar;
 import java.util.List;
 
 import models.Apolice;
+import models.Marca;
+import models.Modelo;
 import models.Seguro;
 import models.Segurado;
 import models.Status;
@@ -20,9 +22,13 @@ public class Seguros extends Controller {
 		Seguro seguro = new Seguro();
 		Veiculo veiculo = new Veiculo();
 		List<Segurado> segurados = Segurado.find("status != ?1", Status.INATIVO).fetch();
+		carregarCatalogo();
 		render(seguro, veiculo, segurados);
 	}
-
+	private static void carregarCatalogo() {
+	    renderArgs.put("marcas", Marca.findAll());
+		renderArgs.put("modelos", Modelo.findAll());
+	}
 	public static void editar(Long id) {
 		Seguro seguro = (id == null) ? null : Seguro.<Seguro>findById(id);
 		if (seguro == null) {
@@ -31,6 +37,7 @@ public class Seguros extends Controller {
 		}
 		Veiculo veiculo = seguro.veiculo;
 		List<Segurado> segurados = Segurado.find("status != ?1", Status.INATIVO).fetch();
+		carregarCatalogo();
 		renderTemplate("Seguros/form.html", seguro, veiculo, segurados);
 	}
 
@@ -64,21 +71,20 @@ public class Seguros extends Controller {
 		}
 		render(seguro);
 	}
-
+	
 	public static void salvar(@Valid Seguro seguro, @Valid Veiculo veiculo) {
 		if (validation.hasErrors()) {
 			List<Segurado> segurados = Segurado.find("status != ?1", Status.INATIVO).fetch();
+			carregarCatalogo();
 			renderTemplate("Seguros/form.html", seguro, veiculo, segurados);
 		}
 
-		// placa duplicada entre apólices ativas (a placa agora está no Veiculo)
 		String placaFormatada = veiculo.placa.toUpperCase();
 		Seguro existente = Seguro.find("veiculo.placa = ?1 and status = ?2", placaFormatada, Status.ATIVO).first();
 		if (existente != null && !existente.id.equals(seguro.id)) {
 			validation.addError("veiculo.placa", "Já existe uma apólice ativa cadastrada para essa placa.");
 		}
 
-		// ano de fabricação não pode ser posterior ao ano da contratação
 		Calendar contratacao = Calendar.getInstance();
 		contratacao.setTime(seguro.dataContratacao);
 		if (veiculo.anoFabricacao > contratacao.get(Calendar.YEAR)) {
@@ -88,12 +94,11 @@ public class Seguros extends Controller {
 
 		if (validation.hasErrors()) {
 			List<Segurado> segurados = Segurado.find("status != ?1", Status.INATIVO).fetch();
+			carregarCatalogo();
 			renderTemplate("Seguros/form.html", seguro, veiculo, segurados);
 		}
 
 		veiculo.placa = placaFormatada;
-		veiculo.marca = veiculo.marca.toUpperCase();
-		veiculo.modelo = veiculo.modelo.toUpperCase();
 		veiculo.save();
 		seguro.veiculo = veiculo;
 

@@ -38,32 +38,6 @@
         #{/if}
     </div>
 
-    <div class="col-md-4">
-        <label for="marca" class="form-label">Marca</label>
-        <input id="marca" type="text" name="veiculo.marca"
-            value="${veiculo?.marca}"
-            class="form-control ${play.data.validation.Validation.hasError('veiculo.marca') ? 'is-invalid' : ''}"
-            required />
-        #{if play.data.validation.Validation.hasError('veiculo.marca')}
-            <div class="invalid-feedback">
-                ${play.data.validation.Validation.error('veiculo.marca').message()}
-            </div>
-        #{/if}
-    </div>
-
-    <div class="col-md-4">
-        <label for="modelo" class="form-label">Modelo do veículo</label>
-        <input id="modelo" type="text" name="veiculo.modelo"
-            value="${veiculo?.modelo}"
-            class="form-control ${play.data.validation.Validation.hasError('veiculo.modelo') ? 'is-invalid' : ''}"
-            required />
-        #{if play.data.validation.Validation.hasError('veiculo.modelo')}
-            <div class="invalid-feedback">
-                ${play.data.validation.Validation.error('veiculo.modelo').message()}
-            </div>
-        #{/if}
-    </div>
-
     <div class="col-md-6">
         <label for="anoFabricacao" class="form-label">Ano de fabricação</label>
         <input id="anoFabricacao" type="number" name="veiculo.anoFabricacao"
@@ -77,26 +51,34 @@
         #{/if}
     </div>
 
-    <div class="col-md-6">
-        <label for="tipoVeiculo" class="form-label">Tipo de veículo</label>
-        <select id="tipoVeiculo" name="veiculo.tipoVeiculo"
-            class="form-select ${play.data.validation.Validation.hasError('veiculo.tipoVeiculo') ? 'is-invalid' : ''}"
-            required>
-            <option value="">Selecione o tipo...</option>
-            <option value="MOTO" ${veiculo?.tipoVeiculo?.toString() == 'MOTO' ? 'selected' : ''}>Moto</option>
-            <option value="CARRO" ${veiculo?.tipoVeiculo?.toString() == 'CARRO' ? 'selected' : ''}>Carro</option>
-            <option value="ONIBUS" ${veiculo?.tipoVeiculo?.toString() == 'ONIBUS' ? 'selected' : ''}>Ônibus</option>
-            <option value="CAMINHAO" ${veiculo?.tipoVeiculo?.toString() == 'CAMINHAO' ? 'selected' : ''}>Caminhão</option>
-        </select>
-        #{if play.data.validation.Validation.hasError('veiculo.tipoVeiculo')}
-            <div class="invalid-feedback">
-                ${play.data.validation.Validation.error('veiculo.tipoVeiculo').message()}
-            </div>
-        #{/if}
+	<div class="col-md-4">
+	    <label for="marca" class="form-label">Marca</label>
+	    <select id="marca" class="form-select" required>
+	        <option value="">Selecione a marca...</option>
+	        #{list items:marcas, as:'m'}
+	            <option value="${m.id}" ${m.id == veiculo?.modelo?.marca?.id ? 'selected' : ''}>${m.nome}</option>
+	        #{/list}
+	    </select>
+	</div>
+
+	<div class="col-md-4">
+	    <label for="modelo" class="form-label">Modelo do veículo</label>
+	    <select id="modelo" name="veiculo.modelo.id"
+	        class="form-select ${play.data.validation.Validation.hasError('veiculo.modelo') ? 'is-invalid' : ''}"
+	        required>
+	        <option value="">Selecione o modelo...</option>
+	        #{list items:modelos, as:'mo'}
+	            <option value="${mo.id}" data-marca="${mo.marca.id}" ${mo.id == veiculo?.modelo?.id ? 'selected' : ''}>${mo.nome}</option>
+	        #{/list}
+	    </select>
+	    #{if play.data.validation.Validation.hasError('veiculo.modelo')}
+	        <div class="invalid-feedback">
+	            ${play.data.validation.Validation.error('veiculo.modelo').message()}
+	        </div>
+	    #{/if}
+	</div>
     </div>
 </div>
-        </div>
-
 <div class="tab-pane" id="aba-contrato" role="tabpanel">
     <div class="row g-3">
 
@@ -208,7 +190,25 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var form = document.getElementById('formSeguro');
+	var selMarca = document.getElementById('marca');
+	var selModelo = document.getElementById('modelo');
+	var todosModelos = Array.prototype.slice.call(selModelo.options, 1);
 
+	function filtrarModelos() {
+	    var marcaId = selMarca.value;
+	    var escolhido = selModelo.value;
+	    selModelo.innerHTML = '<option value="">Selecione o modelo...</option>';
+	    todosModelos.forEach(function (op) {
+	        if (op.getAttribute('data-marca') === marcaId) {
+	            selModelo.appendChild(op);
+	        }
+	    });
+	    selModelo.value = escolhido;
+	    if (selModelo.selectedIndex === -1) selModelo.selectedIndex = 0;
+	}
+
+	selMarca.addEventListener('change', filtrarModelos);
+	filtrarModelos();
     function abrirAbaDe(campo) {
         var pane = campo.closest('.tab-pane');
         if (!pane || pane.classList.contains('active')) return;
