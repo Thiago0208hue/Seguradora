@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import models.Segurado;
+import models.Seguro;
 import models.Status;
 import play.mvc.Controller;
 import play.mvc.With;
@@ -28,10 +29,14 @@ public class Segurados extends Controller {
 	public static void listar(String termo) {
 		List<Segurado> segurados = Segurado.find("status != ?1", Status.INATIVO).fetch();
 		if (termo != null && !termo.trim().isEmpty()) {
+			String texto = termo.trim().toLowerCase();
 			String cpfBusca = termo.replaceAll("[^0-9]", "");
 			List<Segurado> filtrados = new ArrayList<Segurado>();
 			for (Segurado s : segurados) {
-				if (s.cpf != null && s.cpf.replaceAll("[^0-9]", "").contains(cpfBusca)) {
+				boolean porNome = s.nome != null && s.nome.toLowerCase().contains(texto);
+				boolean porCpf = !cpfBusca.isEmpty() && s.cpf != null
+						&& s.cpf.replaceAll("[^0-9]", "").contains(cpfBusca);
+				if (porNome || porCpf) {
 					filtrados.add(s);
 				}
 			}
@@ -41,64 +46,98 @@ public class Segurados extends Controller {
 	}
 
 	public static void detalhar(Long id) {
-		Segurado segurado = Segurado.findById(id);
+		Segurado segurado = (id == null) ? null : Segurado.<Segurado>findById(id);
+		if (segurado == null) {
+			flash.error("Segurado não encontrado");
+			listar(null);
+		}
 		render(segurado);
 	}
 
-	public static void salvar(Segurado segurado) {
 
-		String cpfLimpo = segurado.cpf == null ? "" : segurado.cpf.replaceAll("[^0-9]", "");
+public static void salvar(Segurado segurado) {
 
-		String telefoneLimpo = segurado.telefone == null ? "" : segurado.telefone.replaceAll("[^0-9]", "");
+    String cpfLimpo = segurado.cpf == null
+        ? ""
+        : segurado.cpf.replaceAll("[^0-9]", "");
 
-		segurado.cpf = cpfLimpo;
-		segurado.telefone = telefoneLimpo;
+    String telefoneLimpo = segurado.telefone == null
+        ? ""
+        : segurado.telefone.replaceAll("[^0-9]", "");
 
-		if (segurado.nome != null) {
-			segurado.nome = segurado.nome.trim();
-		}
+    segurado.cpf = cpfLimpo;
+    segurado.telefone = telefoneLimpo;
 
-		if (segurado.email != null) {
-			segurado.email = segurado.email.trim().toLowerCase();
-		}
+    if (segurado.nome != null) {
+        segurado.nome = segurado.nome.trim();
+    }
 
-		validation.valid("segurado", segurado);
+    if (segurado.email != null) {
+        segurado.email = segurado.email.trim().toLowerCase();
+    }
 
-		if (validation.hasErrors()) {
-			renderTemplate("Segurados/form.html", segurado);
-			return;
-		}
+    validation.valid("segurado", segurado);
 
-		List<Segurado> todos = Segurado.findAll();
+    if (validation.hasErrors()) {
+        renderTemplate("Segurados/form.html", segurado);
+        return;
+    }
 
-		for (Segurado existente : todos) {
+    
+    List<Segurado> todos = Segurado.findAll();
 
-			if (segurado.id != null && segurado.id.equals(existente.id)) {
-				continue;
-			}
+    for (Segurado existente : todos) {
 
-			String cpfExistente = existente.cpf == null ? "" : existente.cpf.replaceAll("[^0-9]", "");
+        if (segurado.id != null &&
+            segurado.id.equals(existente.id)) {
+            continue;
+        }
 
-			if (cpfLimpo.equals(cpfExistente)) {
-				validation.addError("segurado.cpf", "Já existe um segurado com esse CPF.");
+        if (existente.status == Status.INATIVO) {
+            continue;
+        }
 
-				renderTemplate("Segurados/form.html", segurado);
-				return;
-			}
-		}
+        String cpfExistente = existente.cpf == null
+            ? ""
+            : existente.cpf.replaceAll("[^0-9]", "");
 
-		segurado.nome = segurado.nome.toUpperCase();
-		segurado.cpf = cpfLimpo.replaceAll("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");
-		segurado.telefone = telefoneLimpo.replaceAll("(\\d{2})(\\d{9})", "($1)$2");
+        if (cpfLimpo.equals(cpfExistente)) {
+            validation.addError(
+                "segurado.cpf",
+                "Já existe um segurado com esse CPF."
+            );
 
-		segurado.save();
+            renderTemplate("Segurados/form.html", segurado);
+            return;
+        }
+    }
 
-		flash.success("Segurado cadastrado com sucesso!");
-		listar(null);
-	}
+    segurado.nome = segurado.nome.toUpperCase();
+    segurado.cpf = cpfLimpo.replaceAll(
+        "(\\d{3})(\\d{3})(\\d{3})(\\d{2})",
+        "$1.$2.$3-$4"
+    );
+    segurado.telefone = telefoneLimpo.replaceAll(
+        "(\\d{2})(\\d{9})",
+        "($1)$2"
+    );
+
+    segurado.save();
+
+    flash.success("Segurado cadastrado com sucesso!");
+    listar(null);
+}
 
 	public static void remover(Long id) {
-		Segurado segurado = Segurado.findById(id);
+		Segurado segurado = (id == null) ? null : Segurado.<Segurado>findById(id);
+		if (segurado == null) {
+			flash.error("Segurado não encontrado");
+			listar(null);
+		}
+		if (Seguro.count("segurado = ?1 and status = ?2", segurado, Status.ATIVO) > 0) {
+			flash.error("Não é possível remover: o segurado possui apólice ativa. Remova a apólice primeiro.");
+			listar(null);
+		}
 		segurado.status = Status.INATIVO;
 		segurado.save();
 
