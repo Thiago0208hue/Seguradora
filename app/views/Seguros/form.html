@@ -50,7 +50,10 @@
             </div>
         #{/if}
     </div>
-
+	<div class="col-md-4">
+	    <label for="tipo" class="form-label">Tipo de veículo</label>
+	    <select id="tipo" class="form-select"></select>
+	</div>
 	<div class="col-md-4">
 	    <label for="marca" class="form-label">Marca</label>
 	    <select id="marca" class="form-select" required>
@@ -66,10 +69,10 @@
 	    <select id="modelo" name="veiculo.modelo.id"
 	        class="form-select ${play.data.validation.Validation.hasError('veiculo.modelo') ? 'is-invalid' : ''}"
 	        required>
-	        <option value="">Selecione o modelo...</option>
-	        #{list items:modelos, as:'mo'}
-	            <option value="${mo.id}" data-marca="${mo.marca.id}" ${mo.id == veiculo?.modelo?.id ? 'selected' : ''}>${mo.nome}</option>
-	        #{/list}
+			<option value="">Selecione o modelo...</option>
+			#{list items:modelos, as:'m'}
+			    <option value="${m.id}" data-marca="${m.marca.id}" data-tipo="${m.tipoVeiculo}" ${m.id == veiculo?.modelo?.id ? 'selected' : ''}>${m.nome}</option>
+			#{/list}
 	    </select>
 	    #{if play.data.validation.Validation.hasError('veiculo.modelo')}
 	        <div class="invalid-feedback">
@@ -189,32 +192,70 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    var form = document.getElementById('formSeguro');
-	var selMarca = document.getElementById('marca');
-	var selModelo = document.getElementById('modelo');
-	var todosModelos = Array.prototype.slice.call(selModelo.options, 1);
+var form = document.getElementById('formSeguro');
+    var tipoSel = document.getElementById('tipo');
+    var marcaSel = document.getElementById('marca');
+    var modeloSel = document.getElementById('modelo');
 
-	function filtrarModelos() {
-	    var marcaId = selMarca.value;
-	    var escolhido = selModelo.value;
-	    selModelo.innerHTML = '<option value="">Selecione o modelo...</option>';
-	    todosModelos.forEach(function (op) {
-	        if (op.getAttribute('data-marca') === marcaId) {
-	            selModelo.appendChild(op);
-	        }
-	    });
-	    selModelo.value = escolhido;
-	    if (selModelo.selectedIndex === -1) selModelo.selectedIndex = 0;
-	}
-
-	selMarca.addEventListener('change', filtrarModelos);
-	filtrarModelos();
-    function abrirAbaDe(campo) {
-        var pane = campo.closest('.tab-pane');
-        if (!pane || pane.classList.contains('active')) return;
-        var botao = document.querySelector('[data-bs-target="#' + pane.id + '"]');
-        bootstrap.Tab.getOrCreateInstance(botao).show();
+    function abrirAbaDe(el) {
+        var pane = el.closest('.tab-pane');
+        if (!pane) return;
+        var btn = document.querySelector('[data-bs-target="#' + pane.id + '"]');
+        if (btn) bootstrap.Tab.getOrCreateInstance(btn).show();
     }
+
+    var tipos = [];
+    for (var i = 0; i < modeloSel.options.length; i++) {
+        var t = modeloSel.options[i].dataset.tipo;
+        if (t && tipos.indexOf(t) === -1) tipos.push(t);
+    }
+    tipoSel.innerHTML = '<option value="">Selecione...</option>';
+    tipos.forEach(function (t) {
+        var o = document.createElement('option');
+        o.value = t;
+        o.textContent = t.charAt(0) + t.slice(1).toLowerCase();
+        tipoSel.appendChild(o);
+    });
+
+    function mostrar(opt, visivel) {
+        opt.hidden = !visivel;
+        opt.disabled = !visivel;
+    }
+
+    function filtrar() {
+        var tipo = tipoSel.value;
+        var marca = marcaSel.value;
+
+        var marcasOk = {};
+        for (var i = 0; i < modeloSel.options.length; i++) {
+            var m = modeloSel.options[i];
+            if (m.value && (!tipo || m.dataset.tipo === tipo)) marcasOk[m.dataset.marca] = true;
+        }
+        for (var j = 0; j < marcaSel.options.length; j++) {
+            var mo = marcaSel.options[j];
+            mostrar(mo, !mo.value || !tipo || marcasOk[mo.value]);
+        }
+        if (marca && tipo && !marcasOk[marca]) { marcaSel.value = ''; marca = ''; }
+
+        for (var k = 0; k < modeloSel.options.length; k++) {
+            var o = modeloSel.options[k];
+            if (!o.value) continue;
+            var ok = (!tipo || o.dataset.tipo === tipo) && (!marca || o.dataset.marca === marca);
+            mostrar(o, ok);
+        }
+        var sel = modeloSel.options[modeloSel.selectedIndex];
+        if (sel && sel.value && sel.disabled) modeloSel.value = '';
+    }
+
+    var atual = modeloSel.options[modeloSel.selectedIndex];
+    if (atual && atual.value) {
+        tipoSel.value = atual.dataset.tipo;
+        marcaSel.value = atual.dataset.marca;
+    }
+
+    tipoSel.addEventListener('change', filtrar);
+    marcaSel.addEventListener('change', filtrar);
+    filtrar();
 
     var comErro = form.querySelector('.is-invalid');
     if (comErro) abrirAbaDe(comErro);

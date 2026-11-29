@@ -28,16 +28,15 @@ public class Bootstrap extends Job {
 		}
 		if (Marca.count() == 0) {
 			cadastrar("Toyota", TipoVeiculo.CARRO, "Corolla", "Hilux", "Yaris");
-
-			cadastrar("Honda", TipoVeiculo.MOTO, "CG 160", "Biz 125", "PCX");
-
 			cadastrar("Mercedes-Benz", TipoVeiculo.ONIBUS, "O 500 U", "O 500 RS");
 			cadastrar("Volvo", TipoVeiculo.ONIBUS, "B290R");
 			cadastrar("Scania", TipoVeiculo.ONIBUS, "K 310");
-
-			cadastrar("Volvo", TipoVeiculo.CAMINHAO, "FH 540");
 			cadastrar("Scania", TipoVeiculo.CAMINHAO, "R 450");
 			cadastrar("Mercedes-Benz", TipoVeiculo.CAMINHAO, "Actros 2651");
+			cadastrar("Honda", TipoVeiculo.CARRO, "Civic", "HR-V", "Fit");
+			cadastrar("Honda", TipoVeiculo.MOTO, "CG 160", "Biz 125", "PCX");
+			cadastrar("Volvo", TipoVeiculo.CARRO, "XC60", "XC90");
+			cadastrar("Volvo", TipoVeiculo.CAMINHAO, "FH 540");
 		}
 
 	}
