@@ -132,8 +132,8 @@
         <input id="dataContratacao" type="text" name="seguro.dataContratacao"
             value="${seguro?.dataContratacao?.format('dd/MM/yyyy')}"
             class="form-control ${play.data.validation.Validation.hasError('seguro.dataContratacao') ? 'is-invalid' : ''}"
-            placeholder="dd/MM/yyyy" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" required />
-        #{if play.data.validation.Validation.hasError('seguro.dataContratacao')}
+			placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10" autocomplete="off"
+			pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" required />        #{if play.data.validation.Validation.hasError('seguro.dataContratacao')}
             <div class="invalid-feedback">
                 ${play.data.validation.Validation.error('seguro.dataContratacao').message()}
             </div>
@@ -428,5 +428,45 @@ document.addEventListener('DOMContentLoaded', function () {
         txt.value = p[0] + ',' + d;
     }
     sincronizar();
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var campo = document.getElementById('dataContratacao');
+
+    function mascara(v) {
+        var d = v.replace(/\D/g, '').substring(0, 8);
+        if (d.length > 4) return d.substring(0, 2) + '/' + d.substring(2, 4) + '/' + d.substring(4);
+        if (d.length > 2) return d.substring(0, 2) + '/' + d.substring(2);
+        return d;
+    }
+
+    function validar() {
+        var v = campo.value;
+        var msg = '';
+        if (v !== '') {
+            var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
+            if (!m) {
+                msg = 'Use o formato dd/mm/aaaa.';
+            } else {
+                var dia = +m[1], mes = +m[2], ano = +m[3];
+                var dt = new Date(ano, mes - 1, dia);
+                if (dt.getFullYear() !== ano || dt.getMonth() !== mes - 1 || dt.getDate() !== dia) {
+                    msg = 'Essa data não existe.';
+                } else {
+                    var hoje = new Date();
+                    hoje.setHours(0, 0, 0, 0);
+                    if (dt > hoje) msg = 'A data de contratação não pode ser futura.';
+                }
+            }
+        }
+        campo.setCustomValidity(msg);
+    }
+
+    campo.addEventListener('input', function () {
+        campo.value = mascara(campo.value);
+        validar();
+    });
+    validar();
 });
 </script>
