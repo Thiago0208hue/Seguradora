@@ -38,7 +38,7 @@
         #{/if}
     </div>
 
-    <div class="col-md-6">
+    <div class="col-md-4">
         <label for="anoFabricacao" class="form-label">Ano de fabricação</label>
         <input id="anoFabricacao" type="number" name="veiculo.anoFabricacao"
             value="${veiculo?.anoFabricacao}"
@@ -65,20 +65,25 @@
 	</div>
 
 	<div class="col-md-4">
-	    <label for="modelo" class="form-label">Modelo do veículo</label>
-	    <select id="modelo" name="veiculo.modelo.id"
-	        class="form-select ${play.data.validation.Validation.hasError('veiculo.modelo') ? 'is-invalid' : ''}"
-	        required>
-			<option value="">Selecione o modelo...</option>
-			#{list items:modelos, as:'m'}
-			    <option value="${m.id}" data-marca="${m.marca.id}" data-tipo="${m.tipoVeiculo}" ${m.id == veiculo?.modelo?.id ? 'selected' : ''}>${m.nome}</option>
-			#{/list}
+	    <label for="modeloBusca" class="form-label">Modelo do veículo</label>
+	    <select id="modelo" name="veiculo.modelo.id" style="display:none">
+	        <option value="">Selecione o modelo...</option>
+	        #{list items:modelos, as:'m'}
+	            <option value="${m.id}" data-marca="${m.marca.id}" data-tipo="${m.tipoVeiculo}" ${m.id == veiculo?.modelo?.id ? 'selected' : ''}>${m.nome}</option>
+	        #{/list}
 	    </select>
-	    #{if play.data.validation.Validation.hasError('veiculo.modelo')}
-	        <div class="invalid-feedback">
-	            ${play.data.validation.Validation.error('veiculo.modelo').message()}
-	        </div>
-	    #{/if}
+	    <div class="position-relative">
+	        <input id="modeloBusca" type="text" autocomplete="off"
+	            class="form-control ${play.data.validation.Validation.hasError('veiculo.modelo') ? 'is-invalid' : ''}"
+	            placeholder="Digite para buscar o modelo..." required />
+	        <div id="sugestoes" class="list-group position-absolute w-100 shadow"
+	            style="z-index:1050; max-height:260px; overflow-y:auto; display:none"></div>
+	        #{if play.data.validation.Validation.hasError('veiculo.modelo')}
+	            <div class="invalid-feedback">
+	                ${play.data.validation.Validation.error('veiculo.modelo').message()}
+	            </div>
+	        #{/if}
+	    </div>
 	</div>
     </div>
 </div>
@@ -109,18 +114,18 @@
         #{/if}
     </div>
 
-    <div class="col-md-6">
-        <label for="valorVeiculo" class="form-label">Valor de avaliação do veículo (R$)</label>
-        <input id="valorVeiculo" type="number" name="veiculo.valorVeiculo"
-            value="${veiculo?.valorVeiculo}"
-            class="form-control ${play.data.validation.Validation.hasError('veiculo.valorVeiculo') ? 'is-invalid' : ''}"
-            min="1" step="0.01" required />
-        #{if play.data.validation.Validation.hasError('veiculo.valorVeiculo')}
-            <div class="invalid-feedback">
-                ${play.data.validation.Validation.error('veiculo.valorVeiculo').message()}
-            </div>
-        #{/if}
-    </div>
+	<div class="col-md-6">
+	    <label for="valorVeiculoTxt" class="form-label">Valor de avaliação do veículo (R$)</label>
+	    <input id="valorVeiculoTxt" type="text" inputmode="decimal" autocomplete="off"
+	        class="form-control ${play.data.validation.Validation.hasError('veiculo.valorVeiculo') ? 'is-invalid' : ''}"
+	        placeholder="0,00" required />
+	    <input id="valorVeiculo" type="hidden" name="veiculo.valorVeiculo" value="${veiculo?.valorVeiculo}" />
+	    #{if play.data.validation.Validation.hasError('veiculo.valorVeiculo')}
+	        <div class="invalid-feedback">
+	            ${play.data.validation.Validation.error('veiculo.valorVeiculo').message()}
+	        </div>
+	    #{/if}
+	</div>
 
     <div class="col-md-6">
         <label for="dataContratacao" class="form-label">Data de contratação</label>
@@ -192,16 +197,43 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-var form = document.getElementById('formSeguro');
+    var form = document.getElementById('formSeguro');
     var tipoSel = document.getElementById('tipo');
     var marcaSel = document.getElementById('marca');
     var modeloSel = document.getElementById('modelo');
+    var busca = document.getElementById('modeloBusca');
+    var caixa = document.getElementById('sugestoes');
 
     function abrirAbaDe(el) {
         var pane = el.closest('.tab-pane');
         if (!pane) return;
         var btn = document.querySelector('[data-bs-target="#' + pane.id + '"]');
         if (btn) bootstrap.Tab.getOrCreateInstance(btn).show();
+    }
+
+    function norm(s) {
+        return (s || '').toLowerCase().normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+    }
+
+    function mostrar(opt, visivel) {
+        opt.hidden = !visivel;
+        opt.disabled = !visivel;
+    }
+
+    function validar() {
+        busca.setCustomValidity(modeloSel.value ? '' : 'Escolha um modelo da lista.');
+    }
+
+    function nomeMarca(id) {
+        for (var i = 0; i < marcaSel.options.length; i++) {
+            if (marcaSel.options[i].value === id) return marcaSel.options[i].textContent.trim();
+        }
+        return '';
+    }
+
+    function rotulo(o) {
+        return nomeMarca(o.dataset.marca) + ' ' + o.textContent.trim();
     }
 
     var tipos = [];
@@ -216,11 +248,6 @@ var form = document.getElementById('formSeguro');
         o.textContent = t.charAt(0) + t.slice(1).toLowerCase();
         tipoSel.appendChild(o);
     });
-
-    function mostrar(opt, visivel) {
-        opt.hidden = !visivel;
-        opt.disabled = !visivel;
-    }
 
     function filtrar() {
         var tipo = tipoSel.value;
@@ -245,7 +272,77 @@ var form = document.getElementById('formSeguro');
         }
         var sel = modeloSel.options[modeloSel.selectedIndex];
         if (sel && sel.value && sel.disabled) modeloSel.value = '';
+
+        var atualSel = modeloSel.options[modeloSel.selectedIndex];
+        busca.value = (atualSel && atualSel.value) ? atualSel.textContent.trim() : '';
+        validar();
+        caixa.style.display = 'none';
     }
+
+    function escolher(o) {
+        tipoSel.value = o.dataset.tipo;
+        marcaSel.value = o.dataset.marca;
+        filtrar();
+        modeloSel.value = o.value;
+        busca.value = o.textContent.trim();
+        validar();
+        caixa.style.display = 'none';
+    }
+
+    function sugerir() {
+        var q = norm(busca.value);
+        caixa.innerHTML = '';
+        var achados = [];
+        for (var i = 0; i < modeloSel.options.length; i++) {
+            var o = modeloSel.options[i];
+            if (!o.value || o.disabled) continue;
+            if (q && norm(rotulo(o)).indexOf(q) === -1) continue;
+            achados.push(o);
+            if (achados.length >= 8) break;
+        }
+        achados.forEach(function (o) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'list-group-item list-group-item-action';
+            b.textContent = rotulo(o);
+            b.addEventListener('mousedown', function (e) {
+                e.preventDefault();
+                escolher(o);
+            });
+            caixa.appendChild(b);
+        });
+        if (!achados.length) {
+            var vazio = document.createElement('div');
+            vazio.className = 'list-group-item text-muted';
+            vazio.textContent = 'Nenhum modelo compatível';
+            caixa.appendChild(vazio);
+        }
+        caixa.style.display = 'block';
+        return achados;
+    }
+
+    busca.addEventListener('input', function () {
+        modeloSel.value = '';
+        var q = norm(busca.value);
+        var achados = sugerir();
+        if (q && achados.length) {
+            var exatos = achados.filter(function (o) { return norm(o.textContent) === q; });
+            if (exatos.length === 1) modeloSel.value = exatos[0].value;
+        }
+        validar();
+    });
+    busca.addEventListener('focus', sugerir);
+    busca.addEventListener('blur', function () {
+        setTimeout(function () { caixa.style.display = 'none'; }, 150);
+    });
+    busca.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') caixa.style.display = 'none';
+        if (e.key === 'Enter' && caixa.style.display === 'block') {
+            e.preventDefault();
+            var primeiro = sugerir()[0];
+            if (primeiro) escolher(primeiro);
+        }
+    });
 
     var atual = modeloSel.options[modeloSel.selectedIndex];
     if (atual && atual.value) {
@@ -264,5 +361,72 @@ var form = document.getElementById('formSeguro');
         var invalido = form.querySelector(':invalid');
         if (invalido) abrirAbaDe(invalido);
     });
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var txt = document.getElementById('valorVeiculoTxt');
+    var oculto = document.getElementById('valorVeiculo');
+
+    function formatar(bruto) {
+        var s = bruto.replace(/[^0-9,]/g, '');
+        var partes = s.split(',');
+        var inteiro = partes[0].replace(/^0+(?=\d)/, '');
+        if (inteiro === '' && partes.length > 1) inteiro = '0';
+        inteiro = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        if (partes.length > 1) {
+            return inteiro + ',' + partes.slice(1).join('').substring(0, 2);
+        }
+        return inteiro;
+    }
+
+    function sincronizar() {
+        var partes = txt.value.replace(/\./g, '').split(',');
+        var num = '';
+        if (partes[0] !== '') {
+            num = partes[0] + (partes.length > 1 ? '.' + (partes[1] || '0') : '');
+        }
+        oculto.value = num;
+        var n = parseFloat(num);
+        var msg = '';
+        if (!num || isNaN(n) || n < 1) {
+            msg = 'Informe um valor de no mínimo R$ 1,00.';
+        } else if (n > 10000000) {
+            msg = 'O valor não pode passar de R$ 10.000.000,00.';
+        }
+        txt.setCustomValidity(msg);
+    }
+
+    txt.addEventListener('input', function () {
+        var pos = txt.selectionStart;
+        var antes = txt.value.slice(0, pos).replace(/[^0-9,]/g, '').length;
+        txt.value = formatar(txt.value);
+        var cont = 0, novo = txt.value.length;
+        for (var i = 0; i < txt.value.length; i++) {
+            if (cont === antes) { novo = i; break; }
+            if (/[0-9,]/.test(txt.value.charAt(i))) cont++;
+        }
+        txt.setSelectionRange(novo, novo);
+        sincronizar();
+    });
+
+    txt.addEventListener('blur', function () {
+        if (txt.value === '') return;
+        var partes = txt.value.split(',');
+        var dec = (partes[1] || '');
+        while (dec.length < 2) dec += '0';
+        txt.value = partes[0] + ',' + dec;
+        sincronizar();
+    });
+
+    var inicial = (oculto.value || '').trim();
+    if (inicial && inicial !== 'null') {
+        txt.value = formatar(inicial.replace('.', ','));
+        var p = txt.value.split(',');
+        var d = p[1] || '';
+        while (d.length < 2) d += '0';
+        txt.value = p[0] + ',' + d;
+    }
+    sincronizar();
 });
 </script>
