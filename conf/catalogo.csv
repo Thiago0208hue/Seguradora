@@ -1,0 +1,407 @@
+# Catálogo de veículos. Formato: TIPO;Marca;Modelo  (TIPO = CARRO, MOTO, CAMINHAO ou ONIBUS)
+# Uma linha por modelo. Linhas começando com # são ignoradas. Salvar em UTF-8.
+# Depois de editar, reinicie o Play (o banco é recriado na inicialização).
+CARRO;Chevrolet;Onix
+CARRO;Chevrolet;Onix Plus
+CARRO;Chevrolet;Prisma
+CARRO;Chevrolet;Tracker
+CARRO;Chevrolet;Spin
+CARRO;Chevrolet;Cruze
+CARRO;Chevrolet;Montana
+CARRO;Chevrolet;S10
+CARRO;Chevrolet;Equinox
+CARRO;Chevrolet;Trailblazer
+CARRO;Chevrolet;Camaro
+CARRO;Chevrolet;Cobalt
+CARRO;Chevrolet;Celta
+CARRO;Chevrolet;Classic
+CARRO;Chevrolet;Corsa
+CARRO;Chevrolet;Astra
+CARRO;Chevrolet;Vectra
+CARRO;Chevrolet;Meriva
+CARRO;Chevrolet;Zafira
+CARRO;Chevrolet;Agile
+CARRO;Fiat;Mobi
+CARRO;Fiat;Argo
+CARRO;Fiat;Cronos
+CARRO;Fiat;Uno
+CARRO;Fiat;Palio
+CARRO;Fiat;Siena
+CARRO;Fiat;Grand Siena
+CARRO;Fiat;Strada
+CARRO;Fiat;Toro
+CARRO;Fiat;Pulse
+CARRO;Fiat;Fastback
+CARRO;Fiat;Fiorino
+CARRO;Fiat;Doblò
+CARRO;Fiat;Idea
+CARRO;Fiat;Punto
+CARRO;Fiat;Bravo
+CARRO;Fiat;Linea
+CARRO;Fiat;500
+CARRO;Volkswagen;Gol
+CARRO;Volkswagen;Voyage
+CARRO;Volkswagen;Polo
+CARRO;Volkswagen;Virtus
+CARRO;Volkswagen;T-Cross
+CARRO;Volkswagen;Nivus
+CARRO;Volkswagen;Taos
+CARRO;Volkswagen;Tiguan
+CARRO;Volkswagen;Saveiro
+CARRO;Volkswagen;Amarok
+CARRO;Volkswagen;Jetta
+CARRO;Volkswagen;Fox
+CARRO;Volkswagen;Up
+CARRO;Volkswagen;Golf
+CARRO;Volkswagen;Passat
+CARRO;Volkswagen;Kombi
+CARRO;Volkswagen;Parati
+CARRO;Volkswagen;Santana
+CARRO;Volkswagen;SpaceFox
+CARRO;Volkswagen;Fusca
+CARRO;Ford;Ka
+CARRO;Ford;Fiesta
+CARRO;Ford;Focus
+CARRO;Ford;EcoSport
+CARRO;Ford;Fusion
+CARRO;Ford;Ranger
+CARRO;Ford;Territory
+CARRO;Ford;Bronco Sport
+CARRO;Ford;Maverick
+CARRO;Ford;Edge
+CARRO;Ford;Mustang
+CARRO;Ford;Courier
+CARRO;Ford;Escort
+CARRO;Ford;F-1000
+CARRO;Toyota;Corolla
+CARRO;Toyota;Corolla Cross
+CARRO;Toyota;Hilux
+CARRO;Toyota;Yaris
+CARRO;Toyota;Etios
+CARRO;Toyota;SW4
+CARRO;Toyota;RAV4
+CARRO;Toyota;Camry
+CARRO;Toyota;Prius
+CARRO;Honda;Civic
+CARRO;Honda;City
+CARRO;Honda;Fit
+CARRO;Honda;HR-V
+CARRO;Honda;WR-V
+CARRO;Honda;CR-V
+CARRO;Honda;Accord
+CARRO;Hyundai;HB20
+CARRO;Hyundai;HB20S
+CARRO;Hyundai;Creta
+CARRO;Hyundai;Tucson
+CARRO;Hyundai;ix35
+CARRO;Hyundai;i30
+CARRO;Hyundai;Azera
+CARRO;Hyundai;Elantra
+CARRO;Hyundai;Santa Fe
+CARRO;Hyundai;Veloster
+CARRO;Hyundai;Kona
+CARRO;Renault;Kwid
+CARRO;Renault;Sandero
+CARRO;Renault;Logan
+CARRO;Renault;Duster
+CARRO;Renault;Oroch
+CARRO;Renault;Captur
+CARRO;Renault;Clio
+CARRO;Renault;Megane
+CARRO;Renault;Fluence
+CARRO;Renault;Kardian
+CARRO;Nissan;Kicks
+CARRO;Nissan;Versa
+CARRO;Nissan;March
+CARRO;Nissan;Sentra
+CARRO;Nissan;Frontier
+CARRO;Nissan;Tiida
+CARRO;Nissan;Livina
+CARRO;Nissan;Leaf
+CARRO;Jeep;Renegade
+CARRO;Jeep;Compass
+CARRO;Jeep;Commander
+CARRO;Jeep;Wrangler
+CARRO;Jeep;Grand Cherokee
+CARRO;Jeep;Gladiator
+CARRO;Citroën;C3
+CARRO;Citroën;C4 Cactus
+CARRO;Citroën;C4 Lounge
+CARRO;Citroën;Aircross
+CARRO;Citroën;Basalt
+CARRO;Citroën;Xsara Picasso
+CARRO;Peugeot;206
+CARRO;Peugeot;207
+CARRO;Peugeot;208
+CARRO;Peugeot;2008
+CARRO;Peugeot;307
+CARRO;Peugeot;308
+CARRO;Peugeot;408
+CARRO;Peugeot;3008
+CARRO;Mitsubishi;L200 Triton
+CARRO;Mitsubishi;Pajero
+CARRO;Mitsubishi;ASX
+CARRO;Mitsubishi;Outlander
+CARRO;Mitsubishi;Eclipse Cross
+CARRO;Mitsubishi;Lancer
+CARRO;Kia;Sportage
+CARRO;Kia;Sorento
+CARRO;Kia;Cerato
+CARRO;Kia;Picanto
+CARRO;Kia;Stonic
+CARRO;Kia;Soul
+CARRO;Kia;Carnival
+CARRO;BMW;Série 1
+CARRO;BMW;Série 3
+CARRO;BMW;Série 5
+CARRO;BMW;X1
+CARRO;BMW;X3
+CARRO;BMW;X5
+CARRO;BMW;X6
+CARRO;BMW;Z4
+CARRO;Mercedes-Benz;Classe A
+CARRO;Mercedes-Benz;Classe C
+CARRO;Mercedes-Benz;Classe E
+CARRO;Mercedes-Benz;CLA
+CARRO;Mercedes-Benz;GLA
+CARRO;Mercedes-Benz;GLC
+CARRO;Mercedes-Benz;GLE
+CARRO;Audi;A3
+CARRO;Audi;A4
+CARRO;Audi;A5
+CARRO;Audi;Q3
+CARRO;Audi;Q5
+CARRO;Audi;Q7
+CARRO;Audi;TT
+CARRO;Audi;e-tron
+CARRO;Volvo;XC40
+CARRO;Volvo;XC60
+CARRO;Volvo;XC90
+CARRO;Volvo;S60
+CARRO;Volvo;V40
+CARRO;Volvo;C40
+CARRO;Land Rover;Defender
+CARRO;Land Rover;Discovery
+CARRO;Land Rover;Range Rover Evoque
+CARRO;Land Rover;Range Rover Velar
+CARRO;Land Rover;Freelander
+CARRO;Chery;Tiggo 5X
+CARRO;Chery;Tiggo 7
+CARRO;Chery;Tiggo 8
+CARRO;Chery;Arrizo 6
+CARRO;Chery;QQ
+CARRO;Chery;Celer
+CARRO;BYD;Dolphin
+CARRO;BYD;Dolphin Mini
+CARRO;BYD;Song Plus
+CARRO;BYD;Seal
+CARRO;BYD;Yuan Plus
+CARRO;BYD;Han
+CARRO;BYD;Tan
+CARRO;GWM;Haval H6
+CARRO;GWM;Ora 03
+CARRO;JAC;J2
+CARRO;JAC;J3
+CARRO;JAC;J5
+CARRO;JAC;J6
+CARRO;JAC;T40
+CARRO;JAC;T50
+CARRO;JAC;E-JS1
+CARRO;Suzuki;Jimny
+CARRO;Suzuki;Vitara
+CARRO;Suzuki;S-Cross
+CARRO;Suzuki;Swift
+CARRO;Porsche;911
+CARRO;Porsche;Cayenne
+CARRO;Porsche;Macan
+CARRO;Porsche;Panamera
+CARRO;Porsche;Taycan
+CARRO;Mini;Cooper
+CARRO;Mini;Countryman
+CARRO;Ram;1500
+CARRO;Ram;2500
+CARRO;Ram;Rampage
+CARRO;Subaru;Impreza
+CARRO;Subaru;XV
+CARRO;Subaru;Forester
+CARRO;Subaru;Outback
+CARRO;Troller;T4
+CARRO;Jaguar;F-Pace
+CARRO;Jaguar;XE
+MOTO;Honda;CG 125
+MOTO;Honda;CG 150
+MOTO;Honda;CG 160
+MOTO;Honda;Biz 110i
+MOTO;Honda;Biz 125
+MOTO;Honda;Pop 110i
+MOTO;Honda;PCX
+MOTO;Honda;Elite 125
+MOTO;Honda;NXR 160 Bros
+MOTO;Honda;XRE 190
+MOTO;Honda;XRE 300
+MOTO;Honda;CB 250F Twister
+MOTO;Honda;CB 300F Twister
+MOTO;Honda;CB 500F
+MOTO;Honda;CB 500X
+MOTO;Honda;CB 650R
+MOTO;Honda;CBR 650R
+MOTO;Honda;CB 1000R
+MOTO;Honda;CBR 1000RR
+MOTO;Honda;Africa Twin
+MOTO;Honda;NC 750X
+MOTO;Honda;ADV 150
+MOTO;Honda;CRF 250F
+MOTO;Honda;Hornet
+MOTO;Honda;Gold Wing
+MOTO;Yamaha;Factor 150
+MOTO;Yamaha;Fazer 150
+MOTO;Yamaha;Fazer 250
+MOTO;Yamaha;Lander 250
+MOTO;Yamaha;Crosser 150
+MOTO;Yamaha;Ténéré 250
+MOTO;Yamaha;Ténéré 700
+MOTO;Yamaha;NMAX 160
+MOTO;Yamaha;XMAX 250
+MOTO;Yamaha;MT-03
+MOTO;Yamaha;MT-07
+MOTO;Yamaha;MT-09
+MOTO;Yamaha;YZF-R3
+MOTO;Yamaha;YZF-R15
+MOTO;Yamaha;YZF-R1
+MOTO;Yamaha;YBR 125
+MOTO;Yamaha;Neo 125
+MOTO;Yamaha;Fluo 125
+MOTO;Yamaha;Tracer 900
+MOTO;Suzuki;GSX-S750
+MOTO;Suzuki;V-Strom 650
+MOTO;Suzuki;V-Strom 1050
+MOTO;Suzuki;Burgman 125
+MOTO;Suzuki;Hayabusa
+MOTO;Suzuki;GSX-R750
+MOTO;Suzuki;Intruder 125
+MOTO;Suzuki;Yes 125
+MOTO;Suzuki;Gixxer 250
+MOTO;Kawasaki;Ninja 300
+MOTO;Kawasaki;Ninja 400
+MOTO;Kawasaki;Ninja 650
+MOTO;Kawasaki;Ninja ZX-10R
+MOTO;Kawasaki;Z400
+MOTO;Kawasaki;Z650
+MOTO;Kawasaki;Z900
+MOTO;Kawasaki;Versys 650
+MOTO;Kawasaki;Versys-X 300
+MOTO;Kawasaki;Vulcan S
+MOTO;BMW;G 310 R
+MOTO;BMW;G 310 GS
+MOTO;BMW;F 750 GS
+MOTO;BMW;F 850 GS
+MOTO;BMW;R 1250 GS
+MOTO;BMW;S 1000 RR
+MOTO;BMW;S 1000 XR
+MOTO;BMW;R 1250 RT
+MOTO;Harley-Davidson;Sportster
+MOTO;Harley-Davidson;Street Glide
+MOTO;Harley-Davidson;Fat Boy
+MOTO;Harley-Davidson;Iron 883
+MOTO;Harley-Davidson;Road King
+MOTO;Harley-Davidson;Fat Bob
+MOTO;Triumph;Street Triple
+MOTO;Triumph;Tiger 900
+MOTO;Triumph;Tiger 1200
+MOTO;Triumph;Bonneville T120
+MOTO;Triumph;Speed Triple
+MOTO;Triumph;Trident 660
+MOTO;Royal Enfield;Meteor 350
+MOTO;Royal Enfield;Classic 350
+MOTO;Royal Enfield;Himalayan
+MOTO;Royal Enfield;Interceptor 650
+MOTO;Royal Enfield;Continental GT 650
+MOTO;Royal Enfield;Hunter 350
+MOTO;Dafra;Citycom 300
+MOTO;Dafra;Riva 150
+MOTO;Dafra;Next 250
+MOTO;Ducati;Monster
+MOTO;Ducati;Panigale V4
+MOTO;Ducati;Multistrada
+MOTO;Ducati;Scrambler
+MOTO;Ducati;Diavel
+MOTO;Ducati;Streetfighter V4
+MOTO;KTM;Duke 200
+MOTO;KTM;Duke 390
+MOTO;KTM;390 Adventure
+MOTO;KTM;790 Duke
+MOTO;Bajaj;Dominar 400
+CAMINHAO;Volvo;FH
+CAMINHAO;Volvo;FM
+CAMINHAO;Volvo;FMX
+CAMINHAO;Volvo;VM
+CAMINHAO;Scania;R 450
+CAMINHAO;Scania;R 500
+CAMINHAO;Scania;R 540
+CAMINHAO;Scania;G 410
+CAMINHAO;Scania;P 360
+CAMINHAO;Mercedes-Benz;Actros 2651
+CAMINHAO;Mercedes-Benz;Axor 2644
+CAMINHAO;Mercedes-Benz;Atego 2426
+CAMINHAO;Mercedes-Benz;Accelo 815
+CAMINHAO;Mercedes-Benz;Arocs
+CAMINHAO;Volkswagen;Delivery
+CAMINHAO;Volkswagen;Constellation
+CAMINHAO;Volkswagen;Meteor
+CAMINHAO;Volkswagen;Worker
+CAMINHAO;Iveco;Daily
+CAMINHAO;Iveco;Tector
+CAMINHAO;Iveco;Hi-Way
+CAMINHAO;Iveco;S-Way
+CAMINHAO;Iveco;Stralis
+CAMINHAO;DAF;XF
+CAMINHAO;DAF;CF
+CAMINHAO;Ford;Cargo
+CAMINHAO;Ford;F-4000
+CAMINHAO;Ford;F-350
+CAMINHAO;Agrale;8500
+CAMINHAO;Agrale;10000
+CAMINHAO;Hyundai;HR
+CAMINHAO;Hyundai;HD78
+ONIBUS;Mercedes-Benz;O 500 U
+ONIBUS;Mercedes-Benz;O 500 RS
+ONIBUS;Mercedes-Benz;O 500 RSD
+ONIBUS;Mercedes-Benz;OF 1721
+ONIBUS;Mercedes-Benz;OH 1621
+ONIBUS;Mercedes-Benz;LO 916
+ONIBUS;Volvo;B270F
+ONIBUS;Volvo;B290R
+ONIBUS;Volvo;B340M
+ONIBUS;Volvo;B8R
+ONIBUS;Volvo;B11R
+ONIBUS;Volvo;B215R
+ONIBUS;Scania;K 310
+ONIBUS;Scania;K 360
+ONIBUS;Scania;K 400
+ONIBUS;Scania;K 440
+ONIBUS;Volkswagen;Volksbus 9.160
+ONIBUS;Volkswagen;Volksbus 15.190
+ONIBUS;Volkswagen;Volksbus 17.230
+ONIBUS;Marcopolo;Paradiso G7
+ONIBUS;Marcopolo;Paradiso 1800 DD
+ONIBUS;Marcopolo;Viale BRT
+ONIBUS;Marcopolo;Torino
+ONIBUS;Marcopolo;Ideale
+ONIBUS;Marcopolo;Senior
+ONIBUS;Caio;Apache Vip
+ONIBUS;Caio;Millennium
+ONIBUS;Caio;Mondego
+ONIBUS;Comil;Campione
+ONIBUS;Comil;Svelto
+ONIBUS;Comil;Versatile
+ONIBUS;Busscar;Vissta Buss
+ONIBUS;Busscar;Urbanuss
+ONIBUS;Busscar;El Buss
+ONIBUS;Busscar;Jum Buss
+ONIBUS;Neobus;Mega
+ONIBUS;Neobus;Spectrum
+ONIBUS;Neobus;Thunder
+ONIBUS;Volare;V5
+ONIBUS;Volare;V6
+ONIBUS;Volare;V8
+ONIBUS;Volare;W9

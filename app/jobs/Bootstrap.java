@@ -1,11 +1,20 @@
 package jobs;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
+import java.util.HashMap;
+import java.util.Map;
+
 import models.Login;
 import models.Marca;
 import models.Modelo;
 import models.TipoVeiculo;
-import play.jobs.OnApplicationStart;
+import play.Logger;
+import play.Play;
 import play.jobs.Job;
+import play.jobs.OnApplicationStart;
 
 @OnApplicationStart
 public class Bootstrap extends Job {
@@ -27,33 +36,66 @@ public class Bootstrap extends Job {
 			comum.save();
 		}
 		if (Marca.count() == 0) {
-			cadastrar("Toyota", TipoVeiculo.CARRO, "Corolla", "Hilux", "Yaris");
-			cadastrar("Mercedes-Benz", TipoVeiculo.ONIBUS, "O 500 U", "O 500 RS");
-			cadastrar("Volvo", TipoVeiculo.ONIBUS, "B290R");
-			cadastrar("Scania", TipoVeiculo.ONIBUS, "K 310");
-			cadastrar("Scania", TipoVeiculo.CAMINHAO, "R 450");
-			cadastrar("Mercedes-Benz", TipoVeiculo.CAMINHAO, "Actros 2651");
-			cadastrar("Honda", TipoVeiculo.CARRO, "Civic", "HR-V", "Fit");
-			cadastrar("Honda", TipoVeiculo.MOTO, "CG 160", "Biz 125", "PCX");
-			cadastrar("Volvo", TipoVeiculo.CARRO, "XC60", "XC90");
-			cadastrar("Volvo", TipoVeiculo.CAMINHAO, "FH 540");
+			carregarCatalogo();
 		}
-
 	}
 
-	private void cadastrar(String nomeMarca, TipoVeiculo tipo, String... nomesModelos) {
-		Marca marca = Marca.find("nome = ?1", nomeMarca).first();
-		if (marca == null) {
-			marca = new Marca();
-			marca.nome = nomeMarca;
-			marca.save();
+	private void carregarCatalogo() {
+		File arquivo = Play.getFile("conf/catalogo.csv");
+		if (!arquivo.exists()) {
+			Logger.warn("Catalogo: arquivo conf/catalogo.csv nao encontrado");
+			return;
 		}
-		for (String nomeModelo : nomesModelos) {
-			Modelo modelo = new Modelo();
-			modelo.nome = nomeModelo;
-			modelo.tipoVeiculo = tipo;
-			modelo.marca = marca;
-			modelo.save();
+		Map<String, Marca> marcas = new HashMap<String, Marca>();
+		int criados = 0;
+		try (BufferedReader br = new BufferedReader(
+				new InputStreamReader(new FileInputStream(arquivo), "UTF-8"))) {
+			String linha;
+			int numero = 0;
+			while ((linha = br.readLine()) != null) {
+				numero++;
+				linha = linha.replace("﻿", "").trim();
+				if (linha.isEmpty() || linha.startsWith("#")) {
+					continue;
+				}
+				String[] p = linha.split(";");
+				if (p.length < 3) {
+					Logger.warn("Catalogo: linha %d ignorada (esperado TIPO;Marca;Modelo)", numero);
+					continue;
+				}
+				try {
+					TipoVeiculo tipo = TipoVeiculo.valueOf(p[0].trim().toUpperCase());
+					String nomeMarca = p[1].trim();
+					String nomeModelo = p[2].trim();
+
+					Marca marca = marcas.get(nomeMarca);
+					if (marca == null) {
+						marca = Marca.find("nome = ?1", nomeMarca).first();
+						if (marca == null) {
+							marca = new Marca();
+							marca.nome = nomeMarca;
+							marca.save();
+						}
+						marcas.put(nomeMarca, marca);
+					}
+
+					long ja = Modelo.count("marca = ?1 and nome = ?2 and tipoVeiculo = ?3",
+							marca, nomeModelo, tipo);
+					if (ja == 0) {
+						Modelo modelo = new Modelo();
+						modelo.nome = nomeModelo;
+						modelo.tipoVeiculo = tipo;
+						modelo.marca = marca;
+						modelo.save();
+						criados++;
+					}
+				} catch (IllegalArgumentException e) {
+					Logger.warn("Catalogo: linha %d ignorada, tipo invalido: %s", numero, p[0]);
+				}
+			}
+		} catch (Exception e) {
+			Logger.error(e, "Catalogo: erro ao ler conf/catalogo.csv");
 		}
+		Logger.info("Catalogo: %d modelos carregados", criados);
 	}
 }
