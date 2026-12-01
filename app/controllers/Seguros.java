@@ -25,10 +25,11 @@ public class Seguros extends Controller {
 		carregarCatalogo();
 		render(seguro, veiculo, segurados);
 	}
+
 	private static void carregarCatalogo() {
-	    renderArgs.put("marcas", Marca.findAll());
-		renderArgs.put("modelos", Modelo.findAll());
+		renderArgs.put("marcas", Marca.findAll());
 	}
+
 	public static void editar(Long id) {
 		Seguro seguro = (id == null) ? null : Seguro.<Seguro>findById(id);
 		if (seguro == null) {
@@ -71,14 +72,13 @@ public class Seguros extends Controller {
 		}
 		render(seguro);
 	}
-	
+
 	public static void salvar(@Valid Seguro seguro, @Valid Veiculo veiculo) {
 		if (validation.hasErrors()) {
 			List<Segurado> segurados = Segurado.find("status != ?1", Status.INATIVO).fetch();
 			carregarCatalogo();
 			renderTemplate("Seguros/form.html", seguro, veiculo, segurados);
 		}
-
 		String placaFormatada = veiculo.placa.toUpperCase();
 		Seguro existente = Seguro.find("veiculo.placa = ?1 and status = ?2", placaFormatada, Status.ATIVO).first();
 		if (existente != null && !existente.id.equals(seguro.id)) {
@@ -101,7 +101,6 @@ public class Seguros extends Controller {
 		veiculo.placa = placaFormatada;
 		veiculo.save();
 		seguro.veiculo = veiculo;
-
 		if (seguro.apolice == null) {
 			seguro.apolice = new Apolice();
 		}

@@ -52,7 +52,13 @@
     </div>
 	<div class="col-md-4">
 	    <label for="tipo" class="form-label">Tipo de veículo</label>
-	    <select id="tipo" class="form-select"></select>
+	    <select id="tipo" class="form-select">
+	        <option value="">Todos</option>
+	        <option value="CARRO">Carro</option>
+	        <option value="MOTO">Moto</option>
+	        <option value="CAMINHAO">Caminhão</option>
+	        <option value="ONIBUS">Ônibus</option>
+	    </select>
 	</div>
 	<div class="col-md-4">
 	    <label for="marca" class="form-label">Marca</label>
@@ -63,19 +69,15 @@
 	        #{/list}
 	    </select>
 	</div>
-
 	<div class="col-md-4">
 	    <label for="modeloBusca" class="form-label">Modelo do veículo</label>
-	    <select id="modelo" name="veiculo.modelo.id" style="display:none">
-	        <option value="">Selecione o modelo...</option>
-	        #{list items:modelos, as:'m'}
-	            <option value="${m.id}" data-marca="${m.marca.id}" data-tipo="${m.tipoVeiculo}" ${m.id == veiculo?.modelo?.id ? 'selected' : ''}>${m.nome}</option>
-	        #{/list}
-	    </select>
+	    <input type="hidden" id="modeloId" name="veiculo.modelo.id" value="${veiculo?.modelo?.id}" />
 	    <div class="position-relative">
 	        <input id="modeloBusca" type="text" autocomplete="off"
 	            class="form-control ${play.data.validation.Validation.hasError('veiculo.modelo') ? 'is-invalid' : ''}"
-	            placeholder="Digite para buscar o modelo..." required />
+	            placeholder="Digite para buscar o modelo..."
+	            value="${veiculo?.modelo?.nome}"
+	            data-tipo="${veiculo?.modelo?.tipoVeiculo}" required />
 	        <div id="sugestoes" class="list-group position-absolute w-100 shadow"
 	            style="z-index:1050; max-height:260px; overflow-y:auto; display:none"></div>
 	        #{if play.data.validation.Validation.hasError('veiculo.modelo')}
@@ -194,15 +196,18 @@
 </div>
 
 </form>
-
+#{set 'moreScripts'}
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    var form = document.getElementById('formSeguro');
-    var tipoSel = document.getElementById('tipo');
-    var marcaSel = document.getElementById('marca');
-    var modeloSel = document.getElementById('modelo');
-    var busca = document.getElementById('modeloBusca');
-    var caixa = document.getElementById('sugestoes');
+$(function () {
+    var URL = '@{Catalogo.modelos()}';
+    var $form = $('#formSeguro');
+    var $tipo = $('#tipo');
+    var $marca = $('#marca');
+    var $id = $('#modeloId');
+    var $busca = $('#modeloBusca');
+    var $caixa = $('#sugestoes');
+    var contador = 0;
+    var ultimaLista = [];
 
     function abrirAbaDe(el) {
         var pane = el.closest('.tab-pane');
@@ -211,158 +216,89 @@ document.addEventListener('DOMContentLoaded', function () {
         if (btn) bootstrap.Tab.getOrCreateInstance(btn).show();
     }
 
-    function norm(s) {
-        return (s || '').toLowerCase().normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-    }
-
-    function mostrar(opt, visivel) {
-        opt.hidden = !visivel;
-        opt.disabled = !visivel;
-    }
-
     function validar() {
-        busca.setCustomValidity(modeloSel.value ? '' : 'Escolha um modelo da lista.');
+        $busca[0].setCustomValidity($id.val() ? '' : 'Escolha um modelo da lista.');
     }
 
-    function nomeMarca(id) {
-        for (var i = 0; i < marcaSel.options.length; i++) {
-            if (marcaSel.options[i].value === id) return marcaSel.options[i].textContent.trim();
-        }
-        return '';
-    }
-
-    function rotulo(o) {
-        return nomeMarca(o.dataset.marca) + ' ' + o.textContent.trim();
-    }
-
-    var tipos = [];
-    for (var i = 0; i < modeloSel.options.length; i++) {
-        var t = modeloSel.options[i].dataset.tipo;
-        if (t && tipos.indexOf(t) === -1) tipos.push(t);
-    }
-    tipoSel.innerHTML = '<option value="">Selecione...</option>';
-    tipos.forEach(function (t) {
-        var o = document.createElement('option');
-        o.value = t;
-        o.textContent = t.charAt(0) + t.slice(1).toLowerCase();
-        tipoSel.appendChild(o);
-    });
-
-    function filtrar() {
-        var tipo = tipoSel.value;
-        var marca = marcaSel.value;
-
-        var marcasOk = {};
-        for (var i = 0; i < modeloSel.options.length; i++) {
-            var m = modeloSel.options[i];
-            if (m.value && (!tipo || m.dataset.tipo === tipo)) marcasOk[m.dataset.marca] = true;
-        }
-        for (var j = 0; j < marcaSel.options.length; j++) {
-            var mo = marcaSel.options[j];
-            mostrar(mo, !mo.value || !tipo || marcasOk[mo.value]);
-        }
-        if (marca && tipo && !marcasOk[marca]) { marcaSel.value = ''; marca = ''; }
-
-        for (var k = 0; k < modeloSel.options.length; k++) {
-            var o = modeloSel.options[k];
-            if (!o.value) continue;
-            var ok = (!tipo || o.dataset.tipo === tipo) && (!marca || o.dataset.marca === marca);
-            mostrar(o, ok);
-        }
-        var sel = modeloSel.options[modeloSel.selectedIndex];
-        if (sel && sel.value && sel.disabled) modeloSel.value = '';
-
-        var atualSel = modeloSel.options[modeloSel.selectedIndex];
-        busca.value = (atualSel && atualSel.value) ? atualSel.textContent.trim() : '';
+    function escolher(m) {
+        $tipo.val(m.tipo);
+        $marca.val(m.marcaId);
+        $id.val(m.id);
+        $busca.val(m.nome);
         validar();
-        caixa.style.display = 'none';
+        $caixa.hide();
     }
 
-    function escolher(o) {
-        tipoSel.value = o.dataset.tipo;
-        marcaSel.value = o.dataset.marca;
-        filtrar();
-        modeloSel.value = o.value;
-        busca.value = o.textContent.trim();
-        validar();
-        caixa.style.display = 'none';
-    }
-
-    function sugerir() {
-        var q = norm(busca.value);
-        caixa.innerHTML = '';
-        var achados = [];
-        for (var i = 0; i < modeloSel.options.length; i++) {
-            var o = modeloSel.options[i];
-            if (!o.value || o.disabled) continue;
-            if (q && norm(rotulo(o)).indexOf(q) === -1) continue;
-            achados.push(o);
-            if (achados.length >= 8) break;
-        }
-        achados.forEach(function (o) {
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'list-group-item list-group-item-action';
-            b.textContent = rotulo(o);
-            b.addEventListener('mousedown', function (e) {
-                e.preventDefault();
-                escolher(o);
-            });
-            caixa.appendChild(b);
+    function mostrar(lista) {
+        ultimaLista = lista;
+        $caixa.empty();
+        $.each(lista, function (i, m) {
+            $('<button type="button" class="list-group-item list-group-item-action"></button>')
+                .text(m.marca + ' ' + m.nome)
+                .mousedown(function (e) {
+                    e.preventDefault();
+                    escolher(m);
+                })
+                .appendTo($caixa);
         });
-        if (!achados.length) {
-            var vazio = document.createElement('div');
-            vazio.className = 'list-group-item text-muted';
-            vazio.textContent = 'Nenhum modelo compatível';
-            caixa.appendChild(vazio);
+        if (lista.length === 0) {
+            $('<div class="list-group-item text-muted">Nenhum modelo compatível</div>').appendTo($caixa);
         }
-        caixa.style.display = 'block';
-        return achados;
-    }
-
-    busca.addEventListener('input', function () {
-        modeloSel.value = '';
-        var q = norm(busca.value);
-        var achados = sugerir();
-        if (q && achados.length) {
-            var exatos = achados.filter(function (o) { return norm(o.textContent) === q; });
-            if (exatos.length === 1) modeloSel.value = exatos[0].value;
-        }
+        var digitado = $.trim($busca.val()).toLowerCase();
+        var exatos = $.grep(lista, function (m) { return m.nome.toLowerCase() === digitado; });
+        if (digitado && exatos.length === 1) $id.val(exatos[0].id);
         validar();
+        $caixa.show();
+    }
+
+    function buscar() {
+        var meu = ++contador;
+        $.ajax({
+            url: URL,
+            dataType: 'json',
+            data: { tipo: $tipo.val(), marcaId: $marca.val(), termo: $busca.val() },
+            success: function (lista) {
+                if (meu !== contador) return;
+                mostrar(lista);
+            }
+        });
+    }
+
+    $busca.bind('input', function () {
+        $id.val('');
+        validar();
+        buscar();
     });
-    busca.addEventListener('focus', sugerir);
-    busca.addEventListener('blur', function () {
-        setTimeout(function () { caixa.style.display = 'none'; }, 150);
+    $busca.focus(buscar);
+    $busca.blur(function () {
+        setTimeout(function () { $caixa.hide(); }, 150);
     });
-    busca.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') caixa.style.display = 'none';
-        if (e.key === 'Enter' && caixa.style.display === 'block') {
+    $busca.keydown(function (e) {
+        if (e.which === 27) $caixa.hide();
+        if (e.which === 13 && $caixa.is(':visible')) {
             e.preventDefault();
-            var primeiro = sugerir()[0];
-            if (primeiro) escolher(primeiro);
+            if (ultimaLista.length) escolher(ultimaLista[0]);
         }
     });
 
-    var atual = modeloSel.options[modeloSel.selectedIndex];
-    if (atual && atual.value) {
-        tipoSel.value = atual.dataset.tipo;
-        marcaSel.value = atual.dataset.marca;
+    $tipo.change(function () { $id.val(''); $busca.val(''); validar(); $caixa.hide(); });
+    $marca.change(function () { $id.val(''); $busca.val(''); validar(); $caixa.hide(); });
+
+    if ($id.val()) {
+        $tipo.val($busca.attr('data-tipo'));
     }
+    validar();
 
-    tipoSel.addEventListener('change', filtrar);
-    marcaSel.addEventListener('change', filtrar);
-    filtrar();
-
-    var comErro = form.querySelector('.is-invalid');
+    var comErro = $form.find('.is-invalid')[0];
     if (comErro) abrirAbaDe(comErro);
 
-    document.getElementById('btnSalvar').addEventListener('click', function () {
-        var invalido = form.querySelector(':invalid');
+    $('#btnSalvar').click(function () {
+        var invalido = $form.find(':invalid')[0];
         if (invalido) abrirAbaDe(invalido);
     });
 });
 </script>
+#{/set}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var txt = document.getElementById('valorVeiculoTxt');
