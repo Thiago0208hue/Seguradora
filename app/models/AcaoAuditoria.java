@@ -1,0 +1,5 @@
+package models;
+
+public enum AcaoAuditoria {
+	CRIAR, EDITAR, REMOVER
+}
