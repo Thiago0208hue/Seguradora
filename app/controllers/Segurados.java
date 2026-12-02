@@ -3,9 +3,12 @@ package controllers;
 import java.util.ArrayList;
 import java.util.List;
 
+import models.AcaoAuditoria;
+import models.Auditoria;
 import models.Segurado;
 import models.Seguro;
 import models.Status;
+import play.db.jpa.JPA;
 import play.mvc.Controller;
 import play.mvc.With;
 
@@ -19,7 +22,7 @@ public class Segurados extends Controller {
 
 	public static void editar(Long id) {
 		Segurado segurado = Segurado.findById(id);
-		if (segurado == null) {
+		if (segurado == null || segurado.status == Status.INATIVO) {
 			flash.error("Segurado não encontrado");
 			listar(null);
 		}
@@ -47,7 +50,7 @@ public class Segurados extends Controller {
 
 	public static void detalhar(Long id) {
 		Segurado segurado = (id == null) ? null : Segurado.<Segurado>findById(id);
-		if (segurado == null) {
+		if (segurado == null || segurado.status == Status.INATIVO) {
 			flash.error("Segurado não encontrado");
 			listar(null);
 		}
@@ -56,6 +59,13 @@ public class Segurados extends Controller {
 
 
 public static void salvar(Segurado segurado) {
+
+    if (segurado.id != null && segurado.status == Status.INATIVO) {
+        // o binding já alterou o objeto carregado: desfaz para não gravar nada
+        JPA.em().getTransaction().setRollbackOnly();
+        flash.error("Segurado não encontrado");
+        listar(null);
+    }
 
     String cpfLimpo = segurado.cpf == null
         ? ""
@@ -122,7 +132,10 @@ public static void salvar(Segurado segurado) {
         "($1)$2"
     );
 
+    boolean novo = segurado.id == null;
     segurado.save();
+    Auditoria.registrar(Autenticador.operadorAtual(),
+        novo ? AcaoAuditoria.CRIAR : AcaoAuditoria.EDITAR, "Segurado", segurado.id);
 
     flash.success("Segurado cadastrado com sucesso!");
     listar(null);
@@ -130,7 +143,7 @@ public static void salvar(Segurado segurado) {
 
 	public static void remover(Long id) {
 		Segurado segurado = (id == null) ? null : Segurado.<Segurado>findById(id);
-		if (segurado == null) {
+		if (segurado == null || segurado.status == Status.INATIVO) {
 			flash.error("Segurado não encontrado");
 			listar(null);
 		}
@@ -140,6 +153,7 @@ public static void salvar(Segurado segurado) {
 		}
 		segurado.status = Status.INATIVO;
 		segurado.save();
+		Auditoria.registrar(Autenticador.operadorAtual(), AcaoAuditoria.REMOVER, "Segurado", segurado.id);
 
 		flash.success("Segurado removido com sucesso!");
 		listar(null);

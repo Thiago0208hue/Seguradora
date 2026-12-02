@@ -25,6 +25,9 @@
                         <a class="nav-link" aria-current="page" href="@{Application.index}"><i class="bi bi-house-door"></i> Home</a>
                         <a class="nav-link" href="@{Segurados.listar}"><i class="bi bi-people"></i> Segurados</a>
                         <a class="nav-link" href="@{Seguros.listar}"><i class="bi bi-file-earmark-text"></i> Apólices</a>
+                        #{if session.perfil == 'ADMIN'}
+                        <a class="nav-link" href="@{Auditorias.listar}"><i class="bi bi-journal-text"></i> Auditoria</a>
+                        #{/if}
                     </div>
                     <div class="navbar-nav align-items-lg-center">
                         #{if session.usuario}

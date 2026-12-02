@@ -22,8 +22,12 @@ public class Catalogo extends Controller {
 			jpql.append(" and marca.id = ?" + p.size());
 		}
 		if (tipo != null && !tipo.trim().isEmpty()) {
-			p.add(TipoVeiculo.valueOf(tipo));
-			jpql.append(" and tipoVeiculo = ?" + p.size());
+			try {
+				p.add(TipoVeiculo.valueOf(tipo.trim().toUpperCase()));
+				jpql.append(" and tipoVeiculo = ?" + p.size());
+			} catch (IllegalArgumentException e) {
+				// tipo desconhecido: ignora o filtro
+			}
 		}
 		if (termo != null && !termo.trim().isEmpty()) {
 			p.add("%" + termo.trim().toLowerCase() + "%");

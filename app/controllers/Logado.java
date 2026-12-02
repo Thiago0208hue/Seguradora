@@ -17,6 +17,7 @@ public class Logado extends Controller {
     if (resultado != null) {
         session.put("usuario", resultado);
         Login u = Login.find("login =?1", resultado).first();
+        session.put("usuarioId", String.valueOf(u.id));
         session.put("perfil", u.perfil);
         session.put("nome", u.nome != null ? u.nome : u.login);
         redirect("/");
@@ -31,6 +32,7 @@ public class Logado extends Controller {
     }
    public static void sair() {
     session.remove("usuario");
+    session.remove("usuarioId");
     session.remove("perfil");
     session.remove("nome");
     form();
@@ -81,6 +83,7 @@ public static void criar(String nome, String login, String senha) {
     novo.save();
 
     session.put("usuario", novo.login);
+    session.put("usuarioId", String.valueOf(novo.id));
     session.put("perfil", novo.perfil);
     session.put("nome", novo.nome);
 

@@ -8,9 +8,23 @@ public class Autenticador extends Controller{
     
     @Before(priority = 1)
 static void verificar() {
-        if (!session.contains("usuario")){
+        if (!session.contains("usuario") || operadorAtual() == null) {
+            session.clear();
             flash.error("Faça login para continuar");
             Logado.form();
+        }
+    }
+
+    // Login de quem está logado (pelo id guardado na sessão). Não é public para não virar rota.
+    static Login operadorAtual() {
+        String id = session.get("usuarioId");
+        if (id == null) {
+            return null;
+        }
+        try {
+            return Login.findById(Long.valueOf(id));
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 @Before
