@@ -34,6 +34,13 @@ public class Bootstrap extends Job {
 			comum.perfil = "USUARIO";
 			comum.nome = "Atendente";
 			comum.save();
+
+			Login financeiro = new Login();
+			financeiro.login = "Financeiro";
+			financeiro.senha = "Financeiro1234";
+			financeiro.perfil = Login.FINANCEIRO;
+			financeiro.nome = "Financeiro";
+			financeiro.save();
 		}
 		if (Marca.count() == 0) {
 			carregarCatalogo();

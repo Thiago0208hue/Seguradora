@@ -34,8 +34,13 @@
 				<a href="@{Segurados.detalhar(s.id)}" class="btn btn-sm btn-primary"><i class="bi bi-eye"></i></a>
 #{if session.perfil == 'ADMIN'}
 	<a href="@{Segurados.editar(s.id)}" class="btn btn-sm btn-secondary"><i class="bi bi-pencil"></i></a>
-	<a href="@{Segurados.remover(s.id)}" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></a>
+	<form action="@{Segurados.remover(s.id)}" method="POST" class="d-inline"
+		onsubmit="return confirm('Deseja realmente remover este segurado?');">
+		#{authenticityToken /}
+		<button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+	</form>
 #{/if}
+			</td>
 		</tr>
 		#{/list}
 		#{else}

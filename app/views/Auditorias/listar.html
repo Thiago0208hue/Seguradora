@@ -22,18 +22,13 @@
 			<td>
 				#{if a.acao.name() == 'CRIAR'}<span class="badge text-bg-success">Criou</span>#{/if}
 				#{elseif a.acao.name() == 'EDITAR'}<span class="badge text-bg-primary">Editou</span>#{/elseif}
+				#{elseif a.acao.name() == 'PAGAR'}<span class="badge text-bg-info">Pagou</span>#{/elseif}
 				#{else}<span class="badge text-bg-danger">Removeu</span>#{/else}
 			</td>
 			<td>
-				#{if a.entidade == 'Seguro' && seguroRemovidos.contains(a.entidadeId)}
-					Apólice #${a.entidadeId} <span class="text-muted">(removida)</span>
-				#{/if}
-				#{elseif a.entidade == 'Segurado' && seguradoRemovidos.contains(a.entidadeId)}
-					Segurado #${a.entidadeId} <span class="text-muted">(removido)</span>
-				#{/elseif}
-				#{elseif a.entidade == 'Seguro'}
+				#{if a.entidade == 'Seguro'}
 					<a href="@{Seguros.detalhar(a.entidadeId)}">Apólice #${a.entidadeId}</a>
-				#{/elseif}
+				#{/if}
 				#{elseif a.entidade == 'Segurado'}
 					<a href="@{Segurados.detalhar(a.entidadeId)}">Segurado #${a.entidadeId}</a>
 				#{/elseif}
