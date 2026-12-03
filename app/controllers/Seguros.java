@@ -8,7 +8,7 @@ import models.AcaoAuditoria;
 import models.Apolice;
 import models.Auditoria;
 import models.Marca;
-import models.Modelo;
+import models.Parcela;
 import models.Seguro;
 import models.Segurado;
 import models.Status;
@@ -22,27 +22,12 @@ import play.mvc.With;
 public class Seguros extends Controller {
 
 	public static void form() {
-		Seguro seguro = new Seguro();
-		Veiculo veiculo = new Veiculo();
-		List<Segurado> segurados = Segurado.find("status != ?1", Status.INATIVO).fetch();
-		carregarCatalogo();
-		render(seguro, veiculo, segurados);
-	}
-
-	private static void carregarCatalogo() {
-		renderArgs.put("marcas", Marca.findAll());
+		renderForm(new Seguro(), new Veiculo());
 	}
 
 	public static void editar(Long id) {
-		Seguro seguro = (id == null) ? null : Seguro.<Seguro>findById(id);
-		if (seguro == null || seguro.status == Status.INATIVO) {
-			flash.error("Apólice não encontrada");
-			listar(null);
-		}
-		Veiculo veiculo = seguro.veiculo;
-		List<Segurado> segurados = Segurado.find("status != ?1", Status.INATIVO).fetch();
-		carregarCatalogo();
-		renderTemplate("Seguros/form.html", seguro, veiculo, segurados);
+		Seguro seguro = buscar(id, false);
+		renderForm(seguro, seguro.veiculo);
 	}
 
 	public static void listar(String termo) {
@@ -67,29 +52,26 @@ public class Seguros extends Controller {
 		render(seguros, termo);
 	}
 
+	// Só o ADMIN consegue consultar uma apólice já removida (somente leitura).
 	public static void detalhar(Long id) {
-		Seguro seguro = (id == null) ? null : Seguro.<Seguro>findById(id);
-		if (seguro == null || seguro.status == Status.INATIVO) {
-			flash.error("Apólice não encontrada");
-			listar(null);
-		}
+		Seguro seguro = buscar(id, Autenticador.ehAdmin());
 		render(seguro);
 	}
 
 	public static void salvar(@Valid Seguro seguro, @Valid Veiculo veiculo) {
-		if (seguro.id != null && seguro.status == Status.INATIVO) {
+		boolean novo = seguro.id == null;
+		if (!novo && seguro.status == Status.INATIVO) {
 			// o binding já alterou o objeto carregado: desfaz para não gravar nada
 			JPA.em().getTransaction().setRollbackOnly();
 			flash.error("Apólice não encontrada");
 			listar(null);
 		}
 		if (validation.hasErrors()) {
-			List<Segurado> segurados = Segurado.find("status != ?1", Status.INATIVO).fetch();
-			carregarCatalogo();
-			renderTemplate("Seguros/form.html", seguro, veiculo, segurados);
+			erroNoForm(seguro, veiculo);
 		}
-		String placaFormatada = veiculo.placa.toUpperCase();
-		Seguro existente = Seguro.find("veiculo.placa = ?1 and status = ?2", placaFormatada, Status.ATIVO).first();
+
+		String placa = veiculo.placa.toUpperCase();
+		Seguro existente = Seguro.find("veiculo.placa = ?1 and status = ?2", placa, Status.ATIVO).first();
 		if (existente != null && !existente.id.equals(seguro.id)) {
 			validation.addError("veiculo.placa", "Já existe uma apólice ativa cadastrada para essa placa.");
 		}
@@ -101,39 +83,80 @@ public class Seguros extends Controller {
 					"O ano de fabricação não pode ser posterior ao ano da contratação.");
 		}
 
-		if (validation.hasErrors()) {
-			List<Segurado> segurados = Segurado.find("status != ?1", Status.INATIVO).fetch();
-			carregarCatalogo();
-			renderTemplate("Seguros/form.html", seguro, veiculo, segurados);
+		if (seguro.segurado.status == Status.INATIVO) {
+			validation.addError("seguro.segurado", "O segurado selecionado foi removido.");
 		}
 
-		boolean novo = seguro.id == null;
-		veiculo.placa = placaFormatada;
+		if (validation.hasErrors()) {
+			erroNoForm(seguro, veiculo);
+		}
+
+		veiculo.placa = placa;
 		veiculo.save();
 		seguro.veiculo = veiculo;
 		if (seguro.apolice == null) {
 			seguro.apolice = new Apolice();
 		}
 		seguro.apolice.calcular(veiculo, seguro.cobertura);
-
+		seguro.definirVigencia();
 		seguro.save();
+
+		// 12 parcelas no contrato novo; na edição, só as não pagas são atualizadas
+		Parcela.sincronizar(seguro);
+
 		Auditoria.registrar(Autenticador.operadorAtual(),
 				novo ? AcaoAuditoria.CRIAR : AcaoAuditoria.EDITAR, "Seguro", seguro.id);
-		flash.success("Apólice cadastrada com sucesso!");
+		flash.success(novo ? "Apólice cadastrada com sucesso!" : "Apólice atualizada com sucesso!");
 		detalhar(seguro.id);
 	}
 
-	public static void remover(Long id) {
-		Seguro seguro = (id == null) ? null : Seguro.<Seguro>findById(id);
-		if (seguro == null || seguro.status == Status.INATIVO) {
-			flash.error("Apólice não encontrada");
-			listar(null);
+	public static void salvarNota(Long id, String observacao) {
+		checkAuthenticity();
+		Seguro seguro = buscar(id, false);
+		String nota = observacao == null ? "" : observacao.trim();
+		if (nota.length() > 1000) {
+			flash.error("A nota pode ter no máximo 1000 caracteres.");
+			detalhar(id);
 		}
+		seguro.observacao = nota.isEmpty() ? null : nota;
+		seguro.save();
+		Auditoria.registrar(Autenticador.operadorAtual(), AcaoAuditoria.EDITAR, "Seguro", seguro.id);
+
+		flash.success("Nota salva com sucesso!");
+		detalhar(id);
+	}
+
+	public static void remover(Long id) {
+		checkAuthenticity();
+		Seguro seguro = buscar(id, false);
 		seguro.status = Status.INATIVO;
 		seguro.save();
 		Auditoria.registrar(Autenticador.operadorAtual(), AcaoAuditoria.REMOVER, "Seguro", seguro.id);
 
 		flash.success("Apólice removida com sucesso!");
 		listar(null);
+	}
+
+	private static Seguro buscar(Long id, boolean aceitaRemovida) {
+		Seguro seguro = (id == null) ? null : Seguro.<Seguro>findById(id);
+		if (seguro == null || (seguro.status == Status.INATIVO && !aceitaRemovida)) {
+			flash.error("Apólice não encontrada");
+			listar(null);
+		}
+		return seguro;
+	}
+
+	// Em edição, o binding já alterou os objetos carregados: não deixa gravar.
+	private static void erroNoForm(Seguro seguro, Veiculo veiculo) {
+		JPA.em().getTransaction().setRollbackOnly();
+		renderForm(seguro, veiculo);
+	}
+
+	private static void renderForm(Seguro seguro, Veiculo veiculo) {
+		renderArgs.put("seguro", seguro);
+		renderArgs.put("veiculo", veiculo);
+		renderArgs.put("segurados", Segurado.find("status != ?1", Status.INATIVO).fetch());
+		renderArgs.put("marcas", Marca.findAll());
+		renderTemplate("Seguros/form.html");
 	}
 }

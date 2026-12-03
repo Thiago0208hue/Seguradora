@@ -1,9 +1,11 @@
 package models;
 
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 
+import play.data.binding.NoBinding;
 import play.data.validation.Check;
 import play.data.validation.CheckWith;
 import play.data.validation.Email;
@@ -50,8 +52,14 @@ public class Segurado extends Model {
 	@Match(value = "(\\d{11}|\\(\\d{2}\\)\\d{9})", message = "O telefone deve conter DDD e 9 dígitos.")
 	public String telefone;
 
+	@NoBinding
 	@Enumerated(EnumType.STRING)
 	public Status status;
+
+	// Nota interna escrita pelo ADMIN (action salvarNota). Fora do binding dos formulários.
+	@NoBinding
+	@Column(length = 1000)
+	public String observacao;
 
 	@Required(message = "Informe o nome do segurado.")
 	@Match(value = "[\\p{L} ]+", message = "O nome deve conter apenas letras e espaços.")

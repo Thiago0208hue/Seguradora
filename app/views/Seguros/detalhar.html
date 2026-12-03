@@ -4,10 +4,17 @@
 <div class="d-flex justify-content-between align-items-center mt-3 mb-3">
 	<h1><i class="bi bi-file-earmark-text"></i> Apólice #${seguro.id}</h1>
 	<div>
-		#{if session.perfil == 'ADMIN'}
-			<a href="@{Seguros.editar(seguro.id)}" class="btn btn-secondary"><i class="bi bi-pencil"></i> Editar</a>
-			<a href="@{Seguros.remover(seguro.id)}" class="btn btn-danger"><i class="bi bi-trash"></i> Remover</a>
+		#{if seguro.status?.toString() == 'INATIVO'}
+			<span class="badge bg-secondary fs-6">Removida (somente consulta)</span>
 		#{/if}
+		#{elseif session.perfil == 'ADMIN'}
+			<a href="@{Seguros.editar(seguro.id)}" class="btn btn-secondary"><i class="bi bi-pencil"></i> Editar</a>
+			<form action="@{Seguros.remover(seguro.id)}" method="POST" class="d-inline"
+				onsubmit="return confirm('Deseja realmente remover esta apólice?');">
+				#{authenticityToken /}
+				<button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Remover</button>
+			</form>
+		#{/elseif}
 	</div>
 </div>
 <hr />
@@ -86,6 +93,10 @@
 					<span>${seguro.dataContratacao?.format('dd/MM/yyyy') ?: 'Não informado'}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
+					<span class="text-muted"><i class="bi bi-calendar-check"></i> Vigência até</span>
+					<span>${seguro.dataFim?.format('dd/MM/yyyy') ?: 'Não informado'}</span>
+				</li>
+				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-cash"></i> Valor da franquia</span>
 					<span>R$ ${seguro.apolice?.valorFranquia?.format('#,##0.00') ?: 'Não informado'}</span>
 				</li>
@@ -102,5 +113,24 @@
 
 	</div>
 </div>
+
+#{if session.perfil == 'ADMIN'}
+<div class="card col-lg-8 mb-3 shadow-sm">
+	<div class="card-header"><i class="bi bi-sticky"></i> Nota do administrador</div>
+	<div class="card-body">
+		#{if seguro.status?.toString() == 'INATIVO'}
+			<p class="mb-0" style="white-space: pre-wrap;">${seguro.observacao ?: 'Sem nota.'}</p>
+		#{/if}
+		#{else}
+		<form action="@{Seguros.salvarNota(seguro.id)}" method="POST">
+			#{authenticityToken /}
+			<textarea name="observacao" class="form-control mb-2" rows="4" maxlength="1000"
+				placeholder="Escreva uma nota ou descrição interna (até 1000 caracteres)">${seguro.observacao}</textarea>
+			<button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Salvar nota</button>
+		</form>
+		#{/else}
+	</div>
+</div>
+#{/if}
 
 <a href="@{Seguros.listar}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retornar</a>

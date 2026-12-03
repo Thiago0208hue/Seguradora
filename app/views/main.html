@@ -23,15 +23,20 @@
                 <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
                     <div class="navbar-nav me-auto">
                         <a class="nav-link" aria-current="page" href="@{Application.index}"><i class="bi bi-house-door"></i> Home</a>
+                        #{if session.perfil == 'ADMIN' || session.perfil == 'USUARIO'}
                         <a class="nav-link" href="@{Segurados.listar}"><i class="bi bi-people"></i> Segurados</a>
                         <a class="nav-link" href="@{Seguros.listar}"><i class="bi bi-file-earmark-text"></i> Apólices</a>
+                        #{/if}
+                        #{if session.perfil == 'ADMIN' || session.perfil == 'FINANCEIRO'}
+                        <a class="nav-link" href="@{Financeiro.listar}"><i class="bi bi-cash-coin"></i> Financeiro</a>
+                        #{/if}
                         #{if session.perfil == 'ADMIN'}
                         <a class="nav-link" href="@{Auditorias.listar}"><i class="bi bi-journal-text"></i> Auditoria</a>
                         #{/if}
                     </div>
                     <div class="navbar-nav align-items-lg-center">
                         #{if session.usuario}
-                        <span class="navbar-text me-lg-4 nome-usuario"><i class="bi bi-person-circle"></i> ${session.nome ?: session.usuario} <span class="badge text-bg-light ms-1"><span class="badge text-bg-light ms-1">${session.perfil == 'ADMIN' ? 'Administrador' : 'Atendente'}</span></span></span>
+                        <span class="navbar-text me-lg-4 nome-usuario"><i class="bi bi-person-circle"></i> ${session.nome ?: session.usuario} <span class="badge text-bg-light ms-1">${session.perfil == 'ADMIN' ? 'Administrador' : (session.perfil == 'FINANCEIRO' ? 'Financeiro' : 'Atendente')}</span></span>
                             <a class="nav-link" href="/logado/sair"><i class="bi bi-box-arrow-right"></i> Sair</a>
                         #{/if}
                         #{else}
