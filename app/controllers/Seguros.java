@@ -139,6 +139,38 @@ public class Seguros extends Controller {
 		listar(null);
 	}
 
+	// Apólices ativas que já entraram na janela de renovação (ou já venceram).
+	public static void renovacoes() {
+		List<Seguro> ativos = Seguro.find("status = ?1 order by dataFim, id", Status.ATIVO).fetch();
+		List<Seguro> seguros = new ArrayList<Seguro>();
+		for (Seguro s : ativos) {
+			if (s.emJanelaDeRenovacao()) {
+				seguros.add(s);
+			}
+		}
+		render(seguros);
+	}
+
+	// Renova por mais 12 meses, nas mesmas condições (valor anual e cobertura),
+	// e gera as 12 parcelas do novo ano.
+	public static void renovar(Long id) {
+		checkAuthenticity();
+		Seguro seguro = buscar(id, false);
+		String motivo = seguro.motivoQueImpedeRenovar();
+		if (motivo != null) {
+			flash.error(motivo);
+			detalhar(id);
+		}
+		seguro.renovar();
+		seguro.save();
+		Parcela.sincronizar(seguro);
+		Auditoria.registrar(Autenticador.operadorAtual(), AcaoAuditoria.RENOVAR, "Seguro", seguro.id);
+
+		flash.success("Apólice renovada até "
+				+ new java.text.SimpleDateFormat("dd/MM/yyyy").format(seguro.dataFim) + ".");
+		detalhar(id);
+	}
+
 	private static Seguro buscar(Long id, boolean aceitaRemovida) {
 		Seguro seguro = (id == null) ? null : Seguro.<Seguro>findById(id);
 		if (seguro == null || (seguro.status == Status.INATIVO && !aceitaRemovida)) {

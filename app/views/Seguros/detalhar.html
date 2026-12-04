@@ -15,6 +15,13 @@
 				<button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Remover</button>
 			</form>
 		#{/elseif}
+		#{if seguro.status?.toString() != 'INATIVO' && seguro.emJanelaDeRenovacao()}
+			<form action="@{Seguros.renovar(seguro.id)}" method="POST" class="d-inline"
+				onsubmit="return confirm('Renovar esta apólice por mais 12 meses?');">
+				#{authenticityToken /}
+				<button type="submit" class="btn btn-success"><i class="bi bi-arrow-repeat"></i> Renovar</button>
+			</form>
+		#{/if}
 	</div>
 </div>
 <hr />
@@ -95,6 +102,14 @@
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-calendar-check"></i> Vigência até</span>
 					<span>${seguro.dataFim?.format('dd/MM/yyyy') ?: 'Não informado'}</span>
+				</li>
+				<li class="list-group-item d-flex justify-content-between">
+					<span class="text-muted"><i class="bi bi-hourglass-split"></i> Situação da vigência</span>
+					<span>#{situacaoVigencia s:seguro /}</span>
+				</li>
+				<li class="list-group-item d-flex justify-content-between">
+					<span class="text-muted"><i class="bi bi-arrow-repeat"></i> Renovações realizadas</span>
+					<span>${seguro.renovacoes}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-cash"></i> Valor da franquia</span>

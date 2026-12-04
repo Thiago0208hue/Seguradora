@@ -19,3 +19,9 @@
 	<strong>${sinistrosAbertos}</strong> sinistro(s) aguardando análise.
 	<a href="@{Sinistros.listar('ABERTO')}" class="alert-link">Ver</a></div>
 #{/if}
+
+#{if (session.perfil == 'ADMIN' || session.perfil == 'USUARIO') && renovacoesPendentes > 0}
+<div class="alert alert-warning"><i class="bi bi-arrow-repeat"></i>
+	<strong>${renovacoesPendentes}</strong> apólice(s) para renovar (vigência perto do fim ou vencida).
+	<a href="@{Seguros.renovacoes}" class="alert-link">Ver</a></div>
+#{/if}

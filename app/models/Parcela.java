@@ -48,7 +48,8 @@ public class Parcela extends Model {
 	}
 
 	public String rotulo() {
-		return numero + "/" + TOTAL;
+		// o total cresce 12 a cada renovação (13/24, 25/36...)
+		return numero + "/" + (TOTAL * (1 + contrato.renovacoes));
 	}
 
 	private static Date inicioDeHoje() {
@@ -61,9 +62,11 @@ public class Parcela extends Model {
 	}
 
 	/**
-	 * Cria as 12 parcelas do contrato ou, se já existirem, atualiza valor e
+	 * Cria as parcelas do contrato (12 por ano de vigência: 12 no contrato novo,
+	 * mais 12 a cada renovação) ou, se já existirem, atualiza valor e
 	 * vencimento das que ainda não foram pagas. Parcelas pagas nunca mudam.
-	 * A parcela 1 vence na contratação; a última absorve o centavo de arredondamento.
+	 * A parcela 1 vence na contratação; a última de cada ano absorve o centavo
+	 * de arredondamento.
 	 * O contrato precisa estar salvo e com a apólice calculada.
 	 */
 	public static void sincronizar(Seguro contrato) {
@@ -71,7 +74,8 @@ public class Parcela extends Model {
 		BigDecimal mensal = anual.divide(new BigDecimal(TOTAL), 2, RoundingMode.HALF_UP);
 		BigDecimal ultima = anual.subtract(mensal.multiply(new BigDecimal(TOTAL - 1)));
 
-		for (int n = 1; n <= TOTAL; n++) {
+		int total = TOTAL * (1 + contrato.renovacoes);
+		for (int n = 1; n <= total; n++) {
 			Parcela p = Parcela.find("contrato = ?1 and numero = ?2", contrato, n).first();
 			if (p == null) {
 				p = new Parcela();
@@ -84,7 +88,7 @@ public class Parcela extends Model {
 			venc.setTime(contrato.dataContratacao);
 			venc.add(Calendar.MONTH, n - 1);
 			p.vencimento = venc.getTime();
-			p.valor = (n == TOTAL) ? ultima : mensal;
+			p.valor = (n % TOTAL == 0) ? ultima : mensal;
 			p.save();
 		}
 	}

@@ -84,11 +84,80 @@ public class Seguro extends Model {
 		this.status = Status.ATIVO;
 	}
 
-	// Vigência de 1 ano a partir da contratação.
+	// Quantas vezes a apólice já foi renovada. Cada renovação soma mais 1 ano à
+	// vigência e mais 12 parcelas. Só muda pela action Seguros.renovar.
+	@NoBinding
+	public int renovacoes;
+
+	// A renovação abre nos últimos 30 dias da vigência e continua aberta depois do fim.
+	public static final int JANELA_RENOVACAO_DIAS = 30;
+
+	// Vigência: 1 ano a partir da contratação + 1 ano por renovação.
 	public void definirVigencia() {
 		Calendar fim = Calendar.getInstance();
 		fim.setTime(dataContratacao);
-		fim.add(Calendar.YEAR, 1);
+		fim.add(Calendar.YEAR, 1 + renovacoes);
 		this.dataFim = fim.getTime();
+	}
+
+	// Dias entre hoje e o fim da vigência (negativo = já venceu).
+	public long diasParaFim() {
+		if (dataFim == null) {
+			return Long.MAX_VALUE;
+		}
+		long fim = inicioDoDia(dataFim).getTime();
+		long hoje = inicioDoDia(new Date()).getTime();
+		return Math.round((fim - hoje) / 86400000d);
+	}
+
+	// VIGENTE, A_VENCER (últimos 30 dias) ou VENCIDA.
+	public String situacaoVigencia() {
+		long dias = diasParaFim();
+		if (dias < 0) {
+			return "VENCIDA";
+		}
+		return dias <= JANELA_RENOVACAO_DIAS ? "A_VENCER" : "VIGENTE";
+	}
+
+	public boolean emJanelaDeRenovacao() {
+		return !"VIGENTE".equals(situacaoVigencia());
+	}
+
+	public long parcelasEmAtraso() {
+		return Parcela.count("contrato = ?1 and status = ?2 and vencimento < ?3",
+				this, StatusParcela.PENDENTE, inicioDoDia(new Date()));
+	}
+
+	// null = pode renovar; senão, a mensagem do motivo.
+	public String motivoQueImpedeRenovar() {
+		if (status == Status.INATIVO) {
+			return "Apólice não encontrada";
+		}
+		if (!emJanelaDeRenovacao()) {
+			return "A renovação só fica disponível nos últimos " + JANELA_RENOVACAO_DIAS
+					+ " dias da vigência.";
+		}
+		long atraso = parcelasEmAtraso();
+		if (atraso > 0) {
+			return "Há " + atraso + " parcela(s) em atraso. Regularize o pagamento no Financeiro antes de renovar.";
+		}
+		return null;
+	}
+
+	// Só ajusta a vigência; quem chama salva o seguro e gera as parcelas novas
+	// (Parcela.sincronizar).
+	public void renovar() {
+		this.renovacoes++;
+		definirVigencia();
+	}
+
+	private static Date inicioDoDia(Date d) {
+		Calendar c = Calendar.getInstance();
+		c.setTime(d);
+		c.set(Calendar.HOUR_OF_DAY, 0);
+		c.set(Calendar.MINUTE, 0);
+		c.set(Calendar.SECOND, 0);
+		c.set(Calendar.MILLISECOND, 0);
+		return c.getTime();
 	}
 }

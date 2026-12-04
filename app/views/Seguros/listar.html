@@ -3,7 +3,10 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3 mt-3">
 	<h1><i class="bi bi-file-earmark-text"></i> Apólices</h1>
-	<a href="@{Seguros.form}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nova Apólice</a>
+	<div>
+		<a href="@{Seguros.renovacoes}" class="btn btn-outline-secondary me-2"><i class="bi bi-arrow-repeat"></i> Renovações</a>
+		<a href="@{Seguros.form}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nova Apólice</a>
+	</div>
 </div>
 
 <form action="@{Seguros.listar}" class="row g-2 mb-4">
@@ -24,6 +27,7 @@
 			<th>Risco</th>
 			<th class="text-end">Franquia</th>
 			<th class="text-end">Anuidade</th>
+			<th>Vigência</th>
 			<th class="text-end">Ações</th>
 		</tr>
 	</thead>
@@ -36,6 +40,7 @@
 			<td>${s.apolice?.nivelRisco ?: '-'}</td>
 			<td class="text-end">R$ ${s.apolice?.valorFranquia?.format('#,##0.00') ?: '-'}</td>
 			<td class="text-end">R$ ${s.apolice?.valorAnual?.format('#,##0.00') ?: '-'}</td>
+			<td>#{situacaoVigencia s:s /}</td>
 			<td class="text-end">
 				<a href="@{Seguros.detalhar(s.id)}" class="btn btn-sm btn-primary"><i class="bi bi-eye"></i></a>
 #{if session.perfil == 'ADMIN'}
@@ -51,7 +56,7 @@
 		#{/list}
 		#{else}
 		<tr>
-			<td colspan="7" class="text-center text-muted py-4"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Nenhuma apólice cadastrada.</td>
+			<td colspan="8" class="text-center text-muted py-4"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Nenhuma apólice cadastrada.</td>
 		</tr>
 		#{/else}
 	</tbody>

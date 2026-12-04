@@ -1,0 +1,3 @@
+#{if _s.situacaoVigencia() == 'VENCIDA'}<span class="badge text-bg-danger">Vencida</span>#{/if}
+#{elseif _s.situacaoVigencia() == 'A_VENCER'}<span class="badge text-bg-warning">Vence em ${_s.diasParaFim()} dia(s)</span>#{/elseif}
+#{else}<span class="badge text-bg-success">Vigente</span>#{/else}

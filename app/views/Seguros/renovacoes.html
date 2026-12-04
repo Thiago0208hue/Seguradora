@@ -1,0 +1,63 @@
+#{extends 'main.html' /}
+#{set title:'Renovações' /}
+
+<div class="d-flex justify-content-between align-items-center mb-3 mt-3">
+	<h1><i class="bi bi-arrow-repeat"></i> Renovações</h1>
+</div>
+
+<p class="text-muted">Apólices nos últimos ${models.Seguro.JANELA_RENOVACAO_DIAS} dias da vigência ou já vencidas.
+	A renovação soma 12 meses, mantém as condições e gera 12 novas parcelas.
+	Não é possível renovar com parcelas em atraso.</p>
+
+<table class="table table-hover align-middle shadow-sm bg-white">
+	<thead>
+		<tr>
+			<th>Apólice</th>
+			<th><i class="bi bi-person"></i> Segurado</th>
+			<th>Placa</th>
+			<th>Vigência até</th>
+			<th>Situação</th>
+			<th class="text-center">Renovações</th>
+			<th class="text-center">Parcelas em atraso</th>
+			<th class="text-end">Ação</th>
+		</tr>
+	</thead>
+	<tbody>
+		#{list items:seguros, as:'s'}
+		%{ atraso = s.parcelasEmAtraso() }%
+		<tr>
+			<td><a href="@{Seguros.detalhar(s.id)}">#${s.id}</a></td>
+			<td>${s.segurado?.nome ?: 'Não informado'}</td>
+			<td><span class="badge badge-placa">${s.veiculo?.placa}</span></td>
+			<td>${s.dataFim?.format('dd/MM/yyyy')}</td>
+			<td>#{situacaoVigencia s:s /}</td>
+			<td class="text-center">${s.renovacoes}</td>
+			<td class="text-center">${atraso > 0 ? atraso : '-'}</td>
+			<td class="text-end">
+				#{if atraso > 0}
+					#{if session.perfil == 'ADMIN'}
+					<a href="@{Financeiro.listar('ATRASADO')}" class="btn btn-sm btn-outline-danger">Ver atrasos</a>
+					#{/if}
+					#{else}
+					<span class="text-muted small">Quitar atrasos primeiro</span>
+					#{/else}
+				#{/if}
+				#{else}
+				<form action="@{Seguros.renovar(s.id)}" method="POST" class="d-inline"
+					onsubmit="return confirm('Renovar a apólice ${s.id} por mais 12 meses?');">
+					#{authenticityToken /}
+					<button type="submit" class="btn btn-sm btn-success"><i class="bi bi-arrow-repeat"></i> Renovar</button>
+				</form>
+				#{/else}
+			</td>
+		</tr>
+		#{/list}
+		#{else}
+		<tr>
+			<td colspan="8" class="text-center text-muted py-4"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Nenhuma apólice para renovar.</td>
+		</tr>
+		#{/else}
+	</tbody>
+</table>
+
+<a href="@{Seguros.listar}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Apólices</a>
