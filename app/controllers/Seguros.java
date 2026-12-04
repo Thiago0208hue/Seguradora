@@ -11,6 +11,7 @@ import models.Marca;
 import models.Parcela;
 import models.Seguro;
 import models.Segurado;
+import models.Sinistro;
 import models.Status;
 import models.Veiculo;
 import play.data.validation.Valid;
@@ -55,7 +56,8 @@ public class Seguros extends Controller {
 	// Só o ADMIN consegue consultar uma apólice já removida (somente leitura).
 	public static void detalhar(Long id) {
 		Seguro seguro = buscar(id, Autenticador.ehAdmin());
-		render(seguro);
+		List<Sinistro> sinistros = Sinistro.find("seguro = ?1 order by dataOcorrencia desc, id desc", seguro).fetch();
+		render(seguro, sinistros);
 	}
 
 	public static void salvar(@Valid Seguro seguro, @Valid Veiculo veiculo) {

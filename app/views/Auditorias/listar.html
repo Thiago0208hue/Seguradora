@@ -23,6 +23,7 @@
 				#{if a.acao.name() == 'CRIAR'}<span class="badge text-bg-success">Criou</span>#{/if}
 				#{elseif a.acao.name() == 'EDITAR'}<span class="badge text-bg-primary">Editou</span>#{/elseif}
 				#{elseif a.acao.name() == 'PAGAR'}<span class="badge text-bg-info">Pagou</span>#{/elseif}
+				#{elseif a.acao.name() == 'ANALISAR'}<span class="badge text-bg-secondary">Analisou</span>#{/elseif}
 				#{else}<span class="badge text-bg-danger">Removeu</span>#{/else}
 			</td>
 			<td>
@@ -31,6 +32,9 @@
 				#{/if}
 				#{elseif a.entidade == 'Segurado'}
 					<a href="@{Segurados.detalhar(a.entidadeId)}">Segurado #${a.entidadeId}</a>
+				#{/elseif}
+				#{elseif a.entidade == 'Sinistro'}
+					<a href="@{Sinistros.detalhar(a.entidadeId)}">Sinistro #${a.entidadeId}</a>
 				#{/elseif}
 				#{else}
 					${a.entidade} #${a.entidadeId}

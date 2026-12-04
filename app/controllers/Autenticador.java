@@ -30,7 +30,8 @@ public class Autenticador extends Controller {
 
 	/*
 	 * ADMIN: tudo.
-	 * USUARIO (atendente): cadastra e consulta segurados e apólices; não edita nem remove.
+	 * USUARIO (atendente): cadastra e consulta segurados, apólices e sinistros; não edita,
+	 * não remove e não analisa sinistro.
 	 * FINANCEIRO: só o setor financeiro.
 	 * Usuarios (cadastro e perfis): só ADMIN, porque nenhum outro perfil o inclui abaixo.
 	 * A tela inicial é liberada para todos.
@@ -44,7 +45,7 @@ public class Autenticador extends Controller {
 		}
 		if (Login.USUARIO.equals(perfil)) {
 			boolean area = "Seguros".equals(controller) || "Segurados".equals(controller)
-					|| "Catalogo".equals(controller);
+					|| "Catalogo".equals(controller) || "Sinistros".equals(controller);
 			return area && !alteraRegistroExistente(acao);
 		}
 		return false;
@@ -53,11 +54,12 @@ public class Autenticador extends Controller {
 	// Salvar com algum id preenchido é edição (inclusive veiculo.id, para ninguém
 	// alterar um veículo existente por um formulário de "nova apólice").
 	private static boolean alteraRegistroExistente(String acao) {
-		if ("editar".equals(acao) || "remover".equals(acao) || "salvarNota".equals(acao)) {
+		if ("editar".equals(acao) || "remover".equals(acao) || "salvarNota".equals(acao)
+				|| "analisar".equals(acao)) {
 			return true;
 		}
-		return "salvar".equals(acao)
-				&& (preenchido("segurado.id") || preenchido("seguro.id") || preenchido("veiculo.id"));
+		return "salvar".equals(acao) && (preenchido("segurado.id") || preenchido("seguro.id")
+				|| preenchido("veiculo.id") || preenchido("sinistro.id"));
 	}
 
 	private static boolean preenchido(String nome) {

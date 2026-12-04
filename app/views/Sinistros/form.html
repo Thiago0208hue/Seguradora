@@ -1,0 +1,77 @@
+#{extends 'main.html' /}
+#{set title:'Registro de Sinistro' /}
+
+<h1 class="mt-3"><i class="bi bi-exclamation-octagon"></i> Registro de Sinistro</h1>
+
+<hr />
+
+<form action="@{Sinistros.salvar}" method="post" class="col-lg-7">
+
+	<div class="mb-3">
+		<label for="seguroId" class="form-label">Apólice</label>
+		<select id="seguroId" name="seguroId" required
+			class="form-select ${play.data.validation.Validation.hasError('seguroId') ? 'is-invalid' : ''}">
+			<option value="">Selecione a apólice...</option>
+			#{list items:seguros, as:'s'}
+				<option value="${s.id}" ${s.id == seguroId ? 'selected' : ''}>
+					#${s.id} · ${s.segurado?.nome} · ${s.veiculo?.placa}
+				</option>
+			#{/list}
+		</select>
+		#{if play.data.validation.Validation.hasError('seguroId')}
+			<div class="invalid-feedback">${play.data.validation.Validation.error('seguroId').message()}</div>
+		#{/if}
+		<div class="form-text">Só aparecem apólices ativas.</div>
+	</div>
+
+	<div class="row g-3 mb-3">
+		<div class="col-md-6">
+			<label for="dataOcorrencia" class="form-label">Data da ocorrência</label>
+			<input id="dataOcorrencia" type="text" name="sinistro.dataOcorrencia"
+				value="${sinistro?.dataOcorrencia?.format('dd/MM/yyyy')}"
+				class="form-control ${play.data.validation.Validation.hasError('sinistro.dataOcorrencia') ? 'is-invalid' : ''}"
+				placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10" autocomplete="off"
+				pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" required />
+			#{if play.data.validation.Validation.hasError('sinistro.dataOcorrencia')}
+				<div class="invalid-feedback">${play.data.validation.Validation.error('sinistro.dataOcorrencia').message()}</div>
+			#{/if}
+		</div>
+		<div class="col-md-6">
+			<label for="valorEstimado" class="form-label">Valor estimado do prejuízo (R$)</label>
+			<input id="valorEstimado" type="number" name="sinistro.valorEstimado" step="0.01" min="1" max="10000000"
+				value="${sinistro?.valorEstimado}"
+				class="form-control ${play.data.validation.Validation.hasError('sinistro.valorEstimado') ? 'is-invalid' : ''}"
+				placeholder="0.00" required />
+			#{if play.data.validation.Validation.hasError('sinistro.valorEstimado')}
+				<div class="invalid-feedback">${play.data.validation.Validation.error('sinistro.valorEstimado').message()}</div>
+			#{/if}
+		</div>
+	</div>
+
+	<div class="mb-3">
+		<label for="descricao" class="form-label">Descrição do ocorrido</label>
+		<textarea id="descricao" name="sinistro.descricao" rows="5" maxlength="1000" required
+			class="form-control ${play.data.validation.Validation.hasError('sinistro.descricao') ? 'is-invalid' : ''}"
+			placeholder="O que aconteceu, onde e quando">${sinistro?.descricao}</textarea>
+		#{if play.data.validation.Validation.hasError('sinistro.descricao')}
+			<div class="invalid-feedback">${play.data.validation.Validation.error('sinistro.descricao').message()}</div>
+		#{/if}
+	</div>
+
+	<button type="submit" class="btn btn-primary">Registrar</button>
+	<a href="@{Sinistros.listar}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+
+#{set 'moreScripts'}
+<script>
+$(function () {
+	// máscara dd/mm/aaaa
+	$('#dataOcorrencia').bind('input', function () {
+		var d = this.value.replace(/\D/g, '').substring(0, 8);
+		if (d.length > 4) d = d.substring(0, 2) + '/' + d.substring(2, 4) + '/' + d.substring(4);
+		else if (d.length > 2) d = d.substring(0, 2) + '/' + d.substring(2);
+		this.value = d;
+	});
+});
+</script>
+#{/set}

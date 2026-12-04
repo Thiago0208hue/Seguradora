@@ -1,5 +1,5 @@
 package models;
 
 public enum AcaoAuditoria {
-	CRIAR, EDITAR, REMOVER, PAGAR
+	CRIAR, EDITAR, REMOVER, PAGAR, ANALISAR
 }

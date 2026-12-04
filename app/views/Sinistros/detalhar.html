@@ -1,0 +1,82 @@
+#{extends 'main.html' /}
+#{set title:'Detalhamento de Sinistro' /}
+
+<div class="d-flex justify-content-between align-items-center mt-3 mb-3">
+	<h1><i class="bi bi-exclamation-octagon"></i> Sinistro #${sinistro.id}</h1>
+	<div>
+		#{if sinistro.status.name() == 'APROVADO'}<span class="badge text-bg-success fs-6">Aprovado</span>#{/if}
+		#{elseif sinistro.status.name() == 'NEGADO'}<span class="badge text-bg-danger fs-6">Negado</span>#{/elseif}
+		#{else}<span class="badge text-bg-warning fs-6">Em análise</span>#{/else}
+	</div>
+</div>
+<hr />
+
+<div class="card col-lg-8 mb-3 shadow-sm">
+	<ul class="list-group list-group-flush">
+		<li class="list-group-item d-flex justify-content-between">
+			<span class="text-muted"><i class="bi bi-file-earmark-text"></i> Apólice</span>
+			<a href="@{Seguros.detalhar(sinistro.seguro.id)}">#${sinistro.seguro.id}</a>
+		</li>
+		<li class="list-group-item d-flex justify-content-between">
+			<span class="text-muted"><i class="bi bi-person"></i> Segurado</span>
+			<span>${sinistro.seguro.segurado?.nome}</span>
+		</li>
+		<li class="list-group-item d-flex justify-content-between">
+			<span class="text-muted"><i class="bi bi-credit-card-2-front"></i> Veículo</span>
+			<span><span class="badge badge-placa">${sinistro.seguro.veiculo?.placa}</span> ${sinistro.seguro.veiculo?.modelo?.nome}</span>
+		</li>
+		<li class="list-group-item d-flex justify-content-between">
+			<span class="text-muted"><i class="bi bi-calendar-event"></i> Data da ocorrência</span>
+			<span>${sinistro.dataOcorrencia.format('dd/MM/yyyy')}</span>
+		</li>
+		<li class="list-group-item d-flex justify-content-between">
+			<span class="text-muted"><i class="bi bi-cash"></i> Valor estimado</span>
+			<span>R$ ${sinistro.valorEstimado.format('#,##0.00')}</span>
+		</li>
+		<li class="list-group-item d-flex justify-content-between">
+			<span class="text-muted"><i class="bi bi-clock-history"></i> Registrado em</span>
+			<span>${sinistro.dataRegistro?.format('dd/MM/yyyy HH:mm')} por ${sinistro.registradoPor?.nome ?: sinistro.registradoPor?.login ?: '-'}</span>
+		</li>
+		<li class="list-group-item">
+			<div class="text-muted mb-1"><i class="bi bi-card-text"></i> Descrição</div>
+			<div style="white-space: pre-wrap;">${sinistro.descricao}</div>
+		</li>
+	</ul>
+</div>
+
+#{if sinistro.status.name() != 'ABERTO'}
+<div class="card col-lg-8 mb-3 shadow-sm">
+	<div class="card-header"><i class="bi bi-clipboard-check"></i> Análise</div>
+	<ul class="list-group list-group-flush">
+		<li class="list-group-item d-flex justify-content-between">
+			<span class="text-muted">Analisado em</span>
+			<span>${sinistro.dataAnalise?.format('dd/MM/yyyy HH:mm')} por ${sinistro.analista?.nome ?: sinistro.analista?.login ?: '-'}</span>
+		</li>
+		<li class="list-group-item">
+			<div class="text-muted mb-1">Parecer</div>
+			<div style="white-space: pre-wrap;">${sinistro.parecer}</div>
+		</li>
+	</ul>
+</div>
+#{/if}
+#{elseif session.perfil == 'ADMIN'}
+<div class="card col-lg-8 mb-3 shadow-sm">
+	<div class="card-header"><i class="bi bi-clipboard-check"></i> Analisar sinistro</div>
+	<div class="card-body">
+		<form action="@{Sinistros.analisar(sinistro.id)}" method="POST">
+			#{authenticityToken /}
+			<textarea name="parecer" class="form-control mb-3" rows="4" maxlength="1000" required
+				placeholder="Parecer da análise (até 1000 caracteres)"></textarea>
+			<button type="submit" name="decisao" value="APROVADO" class="btn btn-success"
+				onclick="return confirm('Aprovar este sinistro?');"><i class="bi bi-check-circle"></i> Aprovar</button>
+			<button type="submit" name="decisao" value="NEGADO" class="btn btn-danger"
+				onclick="return confirm('Negar este sinistro?');"><i class="bi bi-x-circle"></i> Negar</button>
+		</form>
+	</div>
+</div>
+#{/elseif}
+#{else}
+<div class="alert alert-secondary col-lg-8"><i class="bi bi-hourglass-split"></i> Aguardando análise do administrador.</div>
+#{/else}
+
+<a href="@{Sinistros.listar}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Retornar</a>

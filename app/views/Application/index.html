@@ -7,8 +7,15 @@
 	#{if session.perfil == 'ADMIN' || session.perfil == 'USUARIO'}
 	<a href="@{Seguros.listar}" class="btn btn-accent btn-lg me-2"><i class="bi bi-file-earmark-text"></i> Acessar Apólices</a>
 	<a href="@{Segurados.listar}" class="btn btn-outline-light btn-lg me-2"><i class="bi bi-people"></i> Acessar Segurados</a>
+	<a href="@{Sinistros.listar}" class="btn btn-outline-light btn-lg me-2"><i class="bi bi-exclamation-octagon"></i> Acessar Sinistros</a>
 	#{/if}
 	#{if session.perfil == 'ADMIN' || session.perfil == 'FINANCEIRO'}
 	<a href="@{Financeiro.listar}" class="btn btn-outline-light btn-lg"><i class="bi bi-cash-coin"></i> Acessar Financeiro</a>
 	#{/if}
 </div>
+
+#{if (session.perfil == 'ADMIN' || session.perfil == 'USUARIO') && sinistrosAbertos > 0}
+<div class="alert alert-info"><i class="bi bi-exclamation-octagon"></i>
+	<strong>${sinistrosAbertos}</strong> sinistro(s) aguardando análise.
+	<a href="@{Sinistros.listar('ABERTO')}" class="alert-link">Ver</a></div>
+#{/if}

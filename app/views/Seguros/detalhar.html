@@ -114,6 +114,31 @@
 	</div>
 </div>
 
+<div class="card col-lg-8 mb-3 shadow-sm">
+	<div class="card-header d-flex justify-content-between align-items-center">
+		<span><i class="bi bi-exclamation-octagon"></i> Sinistros desta apólice</span>
+		#{if seguro.status?.toString() != 'INATIVO'}
+			<a href="@{Sinistros.form(seguro.id)}" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle"></i> Registrar sinistro</a>
+		#{/if}
+	</div>
+	<ul class="list-group list-group-flush">
+		#{list items:sinistros, as:'sin'}
+		<li class="list-group-item d-flex justify-content-between align-items-center">
+			<span>
+				<a href="@{Sinistros.detalhar(sin.id)}">#${sin.id}</a>
+				· ${sin.dataOcorrencia.format('dd/MM/yyyy')} · R$ ${sin.valorEstimado.format('#,##0.00')}
+			</span>
+			#{if sin.status.name() == 'APROVADO'}<span class="badge text-bg-success">Aprovado</span>#{/if}
+			#{elseif sin.status.name() == 'NEGADO'}<span class="badge text-bg-danger">Negado</span>#{/elseif}
+			#{else}<span class="badge text-bg-warning">Em análise</span>#{/else}
+		</li>
+		#{/list}
+		#{else}
+		<li class="list-group-item text-muted">Nenhum sinistro registrado.</li>
+		#{/else}
+	</ul>
+</div>
+
 #{if session.perfil == 'ADMIN'}
 <div class="card col-lg-8 mb-3 shadow-sm">
 	<div class="card-header"><i class="bi bi-sticky"></i> Nota do administrador</div>

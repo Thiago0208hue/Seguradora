@@ -1,0 +1,56 @@
+#{extends 'main.html' /}
+#{set title:'Sinistros' /}
+
+<div class="d-flex justify-content-between align-items-center mb-3 mt-3">
+	<h1><i class="bi bi-exclamation-octagon"></i> Sinistros</h1>
+	<a href="@{Sinistros.form}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Registrar Sinistro</a>
+</div>
+
+<div class="btn-group mb-3" role="group">
+	<a href="@{Sinistros.listar}" class="btn btn-outline-secondary ${filtro == null ? 'active' : ''}">Todos</a>
+	<a href="@{Sinistros.listar('ABERTO')}" class="btn btn-outline-secondary ${filtro == 'ABERTO' ? 'active' : ''}">Em análise #{if abertos > 0}<span class="badge text-bg-warning">${abertos}</span>#{/if}</a>
+	<a href="@{Sinistros.listar('APROVADO')}" class="btn btn-outline-secondary ${filtro == 'APROVADO' ? 'active' : ''}">Aprovados</a>
+	<a href="@{Sinistros.listar('NEGADO')}" class="btn btn-outline-secondary ${filtro == 'NEGADO' ? 'active' : ''}">Negados</a>
+</div>
+
+<table class="table table-hover align-middle shadow-sm bg-white">
+	<thead>
+		<tr>
+			<th>#</th>
+			<th>Apólice</th>
+			<th><i class="bi bi-person"></i> Segurado</th>
+			<th>Placa</th>
+			<th>Ocorrência</th>
+			<th class="text-end">Valor estimado</th>
+			<th>Situação</th>
+			<th class="text-end">Ações</th>
+		</tr>
+	</thead>
+	<tbody>
+		#{list items:sinistros, as:'s'}
+		<tr>
+			<td>${s.id}</td>
+			<td>#${s.seguro.id}</td>
+			<td>${s.seguro.segurado?.nome}</td>
+			<td><span class="badge badge-placa">${s.seguro.veiculo?.placa}</span></td>
+			<td>${s.dataOcorrencia.format('dd/MM/yyyy')}</td>
+			<td class="text-end">R$ ${s.valorEstimado.format('#,##0.00')}</td>
+			<td>
+				#{if s.status.name() == 'APROVADO'}<span class="badge text-bg-success">Aprovado</span>#{/if}
+				#{elseif s.status.name() == 'NEGADO'}<span class="badge text-bg-danger">Negado</span>#{/elseif}
+				#{else}<span class="badge text-bg-warning">Em análise</span>#{/else}
+			</td>
+			<td class="text-end">
+				<a href="@{Sinistros.detalhar(s.id)}" class="btn btn-sm btn-primary"><i class="bi bi-eye"></i></a>
+			</td>
+		</tr>
+		#{/list}
+		#{else}
+		<tr>
+			<td colspan="8" class="text-center text-muted py-4"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Nenhum sinistro encontrado.</td>
+		</tr>
+		#{/else}
+	</tbody>
+</table>
+
+<a href="@{Application.index}" class="btn btn-outline-secondary"><i class="bi bi-house-door"></i> Página Inicial</a>
