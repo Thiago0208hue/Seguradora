@@ -1,0 +1,128 @@
+#{extends 'main.html' /}
+#{set title:'Catálogo de veículos' /}
+
+<div class="d-flex justify-content-between align-items-center mb-3 mt-3">
+	<h1><i class="bi bi-car-front"></i> Catálogo de veículos</h1>
+	<a href="@{Modelos.form}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Novo modelo</a>
+</div>
+
+<div id="aviso" class="alert" style="display:none"></div>
+
+<div class="row g-2 mb-3">
+	<div class="col-md-8">
+		<input id="termo" type="text" class="form-control" autocomplete="off"
+			placeholder="Buscar por marca ou modelo..." />
+	</div>
+	<div class="col-md-4">
+		<select id="tipo" class="form-select">
+			<option value="">Todos os tipos</option>
+			<option value="CARRO">Carro</option>
+			<option value="MOTO">Moto</option>
+			<option value="CAMINHAO">Caminhão</option>
+			<option value="ONIBUS">Ônibus</option>
+		</select>
+	</div>
+</div>
+
+<table class="table table-hover align-middle shadow-sm bg-white">
+	<thead>
+		<tr>
+			<th>Marca</th>
+			<th>Modelo</th>
+			<th>Tipo</th>
+			<th class="text-center">Veículos</th>
+			<th class="text-end">Ações</th>
+		</tr>
+	</thead>
+	<tbody id="corpo"></tbody>
+</table>
+<p id="total" class="text-muted"></p>
+
+<a href="@{Application.index}" class="btn btn-outline-secondary"><i class="bi bi-house-door"></i> Página Inicial</a>
+
+#{set 'moreScripts'}
+<script>
+$(function () {
+    var URL_LISTA = '@{Modelos.listarAjax()}';
+    var URL_EDITAR = '@{Modelos.editar()}';
+    var URL_REMOVER = '@{Modelos.remover()}';
+    var TOKEN = '${session.getAuthenticityToken()}';
+    var ROTULOS = { CARRO: 'Carro', MOTO: 'Moto', CAMINHAO: 'Caminhão', ONIBUS: 'Ônibus' };
+
+    var $termo = $('#termo');
+    var $tipo = $('#tipo');
+    var $corpo = $('#corpo');
+    var $aviso = $('#aviso');
+    var $total = $('#total');
+    var contador = 0;
+    var espera = null;
+
+    function avisar(texto, classe) {
+        $aviso.attr('class', 'alert ' + classe).text(texto).show();
+    }
+
+    function remover(m) {
+        if (!confirm('Remover ' + m.marca + ' ' + m.nome + '?')) return;
+        $.ajax({
+            type: 'POST',
+            url: URL_REMOVER,
+            dataType: 'json',
+            data: { authenticityToken: TOKEN, id: m.id },
+            success: function (r) {
+                if (r.erro) { avisar(r.erro, 'alert-danger'); return; }
+                avisar('Modelo removido.', 'alert-success');
+                buscar();
+            }
+        });
+    }
+
+    function desenhar(lista) {
+        $corpo.empty();
+        $.each(lista, function (i, m) {
+            var $tr = $('<tr></tr>');
+            $('<td></td>').text(m.marca).appendTo($tr);
+            $('<td></td>').text(m.nome).appendTo($tr);
+            $('<td></td>').text(ROTULOS[m.tipo] || m.tipo).appendTo($tr);
+            $('<td class="text-center"></td>').text(m.emUso).appendTo($tr);
+
+            var $acoes = $('<td class="text-end"></td>').appendTo($tr);
+            $('<a class="btn btn-sm btn-outline-secondary me-1" title="Editar"><i class="bi bi-pencil"></i></a>')
+                .attr('href', URL_EDITAR + '?id=' + m.id)
+                .appendTo($acoes);
+            var $rem = $('<button type="button" class="btn btn-sm btn-outline-danger" title="Remover"><i class="bi bi-trash"></i></button>')
+                .appendTo($acoes);
+            if (m.emUso > 0) {
+                $rem.prop('disabled', true).attr('title', 'Há veículos usando este modelo');
+            } else {
+                $rem.click(function () { remover(m); });
+            }
+            $tr.appendTo($corpo);
+        });
+        if (lista.length === 0) {
+            $('<tr><td colspan="5" class="text-center text-muted py-4">Nenhum modelo encontrado.</td></tr>').appendTo($corpo);
+        }
+        $total.text(lista.length + (lista.length === 100 ? '+' : '') + ' modelo(s)');
+    }
+
+    function buscar() {
+        var meu = ++contador;
+        $.ajax({
+            url: URL_LISTA,
+            dataType: 'json',
+            data: { termo: $termo.val(), tipo: $tipo.val() },
+            success: function (lista) {
+                if (meu !== contador) return;
+                desenhar(lista);
+            }
+        });
+    }
+
+    $termo.bind('input', function () {
+        clearTimeout(espera);
+        espera = setTimeout(buscar, 250);
+    });
+    $tipo.change(buscar);
+    buscar();
+});
+</script>
+#{/set}

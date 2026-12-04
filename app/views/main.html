@@ -31,6 +31,7 @@
                         #{if session.perfil == 'ADMIN' || session.perfil == 'FINANCEIRO'}
                         <a class="nav-link" href="@{Financeiro.listar}"><i class="bi bi-cash-coin"></i> Financeiro</a>
                         #{/if}
+						<a class="nav-link" href="@{Modelos.listar}"><i class="bi bi-car-front"></i> Catálogo</a>
                         #{if session.perfil == 'ADMIN'}
                         <a class="nav-link" href="@{Usuarios.listar}"><i class="bi bi-person-gear"></i> Usuários</a>
                         <a class="nav-link" href="@{Auditorias.listar}"><i class="bi bi-journal-text"></i> Auditoria</a>

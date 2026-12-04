@@ -1,0 +1,157 @@
+[1mdiff --git a/app/views/Seguros/form.html b/app/views/Seguros/form.html[m
+[1mindex a64e3d9..119fbdc 100644[m
+[1m--- a/app/views/Seguros/form.html[m
+[1m+++ b/app/views/Seguros/form.html[m
+[36m@@ -196,9 +196,49 @@[m
+ </div>[m
+ [m
+ </form>[m
+[32m+[m[32m<div class="modal fade" id="modalModelo" tabindex="-1" aria-hidden="true">[m
+[32m+[m	[32m<div class="modal-dialog">[m
+[32m+[m		[32m<div class="modal-content">[m
+[32m+[m			[32m<div class="modal-header">[m
+[32m+[m				[32m<h5 class="modal-title">Cadastrar novo modelo</h5>[m
+[32m+[m				[32m<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>[m
+[32m+[m			[32m</div>[m
+[32m+[m			[32m<div class="modal-body">[m
+[32m+[m				[32m<div id="cmErro" class="alert alert-danger d-none"></div>[m
+[32m+[m				[32m<div class="mb-3">[m
+[32m+[m					[32m<label for="cmTipo" class="form-label">Tipo de veículo</label>[m
+[32m+[m					[32m<select id="cmTipo" class="form-select">[m
+[32m+[m						[32m<option value="">Selecione...</option>[m
+[32m+[m						[32m<option value="CARRO">Carro</option>[m
+[32m+[m						[32m<option value="MOTO">Moto</option>[m
+[32m+[m						[32m<option value="CAMINHAO">Caminhão</option>[m
+[32m+[m						[32m<option value="ONIBUS">Ônibus</option>[m
+[32m+[m					[32m</select>[m
+[32m+[m				[32m</div>[m
+[32m+[m				[32m<div class="mb-3">[m
+[32m+[m					[32m<label for="cmMarca" class="form-label">Marca</label>[m
+[32m+[m					[32m<select id="cmMarca" class="form-select"></select>[m
+[32m+[m				[32m</div>[m
+[32m+[m				[32m<div class="mb-3 d-none" id="cmNovaMarcaBox">[m
+[32m+[m					[32m<label for="cmNovaMarca" class="form-label">Nome da nova marca</label>[m
+[32m+[m					[32m<input id="cmNovaMarca" type="text" maxlength="40" class="form-control" autocomplete="off" />[m
+[32m+[m				[32m</div>[m
+[32m+[m				[32m<div class="mb-3">[m
+[32m+[m					[32m<label for="cmNome" class="form-label">Nome do modelo</label>[m
+[32m+[m					[32m<input id="cmNome" type="text" maxlength="60" class="form-control" autocomplete="off" />[m
+[32m+[m				[32m</div>[m
+[32m+[m			[32m</div>[m
+[32m+[m			[32m<div class="modal-footer">[m
+[32m+[m				[32m<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>[m
+[32m+[m				[32m<button type="button" id="cmSalvar" class="btn btn-primary">Cadastrar</button>[m
+[32m+[m			[32m</div>[m
+[32m+[m		[32m</div>[m
+[32m+[m	[32m</div>[m
+[32m+[m[32m</div>[m
+ #{set 'moreScripts'}[m
+ <script>[m
+ $(function () {[m
+[32m+[m
+     var URL = '@{Catalogo.modelos()}';[m
+     var $form = $('#formSeguro');[m
+     var $tipo = $('#tipo');[m
+[36m@@ -241,9 +281,20 @@[m [m$(function () {[m
+                 })[m
+                 .appendTo($caixa);[m
+         });[m
+[31m-        if (lista.length === 0) {[m
+[31m-            $('<div class="list-group-item text-muted">Nenhum modelo compatível</div>').appendTo($caixa);[m
+[31m-        }[m
+[32m+[m		[32mif (lista.length === 0) {[m
+[32m+[m		[32m    $('<div class="list-group-item text-muted">Nenhum modelo compatível</div>').appendTo($caixa);[m
+[32m+[m		[32m    var termo = $.trim($busca.val());[m
+[32m+[m		[32m    if (termo) {[m
+[32m+[m		[32m        $('<button type="button" class="list-group-item list-group-item-action text-primary"></button>')[m
+[32m+[m		[32m            .html('<i class="bi bi-plus-circle"></i> ')[m
+[32m+[m		[32m            .append(document.createTextNode('Cadastrar "' + termo + '" como novo modelo'))[m
+[32m+[m		[32m            .mousedown(function (e) {[m
+[32m+[m		[32m                e.preventDefault();[m
+[32m+[m		[32m                abrirCadastro(termo);[m
+[32m+[m		[32m            })[m
+[32m+[m		[32m            .appendTo($caixa);[m
+[32m+[m		[32m    }[m
+[32m+[m		[32m}[m
+         var digitado = $.trim($busca.val()).toLowerCase();[m
+         var exatos = $.grep(lista, function (m) { return m.nome.toLowerCase() === digitado; });[m
+         if (digitado && exatos.length === 1) $id.val(exatos[0].id);[m
+[36m@@ -280,7 +331,78 @@[m [m$(function () {[m
+             if (ultimaLista.length) escolher(ultimaLista[0]);[m
+         }[m
+     });[m
+[32m+[m	[32m// ---- cadastro rápido de modelo (modal) ----[m
+[32m+[m	[32mvar URL_CRIAR = '@{Catalogo.criarModelo()}';[m
+[32m+[m	[32mvar TOKEN = '${session.getAuthenticityToken()}';[m
+[32m+[m	[32mvar NOVA = '__nova__';[m
+[32m+[m	[32mvar $modal = $('#modalModelo');[m
+[32m+[m	[32mvar $cmErro = $('#cmErro');[m
+[32m+[m	[32mvar $cmTipo = $('#cmTipo');[m
+[32m+[m	[32mvar $cmMarca = $('#cmMarca');[m
+[32m+[m	[32mvar $cmNovaBox = $('#cmNovaMarcaBox');[m
+[32m+[m	[32mvar $cmNova = $('#cmNovaMarca');[m
+[32m+[m	[32mvar $cmNome = $('#cmNome');[m
+[32m+[m	[32mvar $cmSalvar = $('#cmSalvar');[m
+[32m+[m
+[32m+[m	[32mfunction mostrarErroModal(msg) {[m
+[32m+[m	[32m    $cmErro.text(msg).removeClass('d-none');[m
+[32m+[m	[32m}[m
+[32m+[m
+[32m+[m	[32mfunction atualizarNovaMarca() {[m
+[32m+[m	[32m    var nova = $cmMarca.val() === NOVA;[m
+[32m+[m	[32m    $cmNovaBox.toggleClass('d-none', !nova);[m
+[32m+[m	[32m    if (nova) $cmNova.focus();[m
+[32m+[m	[32m}[m
+[32m+[m
+[32m+[m	[32mfunction abrirCadastro(termo) {[m
+[32m+[m	[32m    $cmErro.addClass('d-none').text('');[m
+[32m+[m	[32m    $cmTipo.val($tipo.val() || '');[m
+[32m+[m	[32m    $cmMarca.empty().append('<option value="">Selecione a marca...</option>');[m
+[32m+[m	[32m    $marca.find('option').each(function () {[m
+[32m+[m	[32m        if (this.value) $('<option></option>').val(this.value).text($(this).text()).appendTo($cmMarca);[m
+[32m+[m	[32m    });[m
+[32m+[m	[32m    $cmMarca.append('<option value="' + NOVA + '">+ Outra marca (nova)...</option>');[m
+[32m+[m	[32m    $cmMarca.val($marca.val() || '');[m
+[32m+[m	[32m    $cmNova.val('');[m
+[32m+[m	[32m    $cmNome.val(termo);[m
+[32m+[m	[32m    atualizarNovaMarca();[m
+[32m+[m	[32m    $caixa.hide();[m
+[32m+[m	[32m    bootstrap.Modal.getOrCreateInstance($modal[0]).show();[m
+[32m+[m	[32m}[m
+[32m+[m
+[32m+[m	[32m$cmMarca.change(atualizarNovaMarca);[m
+ [m
+[32m+[m	[32m$cmSalvar.click(function () {[m
+[32m+[m	[32m    $cmErro.addClass('d-none');[m
+[32m+[m	[32m    var nova = $cmMarca.val() === NOVA;[m
+[32m+[m	[32m    $cmSalvar.prop('disabled', true);[m
+[32m+[m	[32m    $.ajax({[m
+[32m+[m	[32m        type: 'POST',[m
+[32m+[m	[32m        url: URL_CRIAR,[m
+[32m+[m	[32m        dataType: 'json',[m
+[32m+[m	[32m        data: {[m
+[32m+[m	[32m            authenticityToken: TOKEN,[m
+[32m+[m	[32m            tipo: $cmTipo.val(),[m
+[32m+[m	[32m            marcaId: nova ? '' : $cmMarca.val(),[m
+[32m+[m	[32m            novaMarca: nova ? $cmNova.val() : '',[m
+[32m+[m	[32m            nome: $cmNome.val()[m
+[32m+[m	[32m        },[m
+[32m+[m	[32m        success: function (m) {[m
+[32m+[m	[32m            if (m.erro) { mostrarErroModal(m.erro); return; }[m
+[32m+[m	[32m            if ($marca.find('option[value="' + m.marcaId + '"]').length === 0) {[m
+[32m+[m	[32m                $('<option></option>').val(m.marcaId).text(m.marca).appendTo($marca);[m
+[32m+[m	[32m            }[m
+[32m+[m	[32m            escolher(m);[m
+[32m+[m	[32m            bootstrap.Modal.getOrCreateInstance($modal[0]).hide();[m
+[32m+[m	[32m        },[m
+[32m+[m	[32m        error: function () {[m
+[32m+[m	[32m            mostrarErroModal('Não foi possível cadastrar o modelo. Tente novamente.');[m
+[32m+[m	[32m        },[m
+[32m+[m	[32m        complete: function () {[m
+[32m+[m	[32m            $cmSalvar.prop('disabled', false);[m
+[32m+[m	[32m        }[m
+[32m+[m	[32m    });[m
+[32m+[m	[32m});[m
+     $tipo.change(function () { $id.val(''); $busca.val(''); validar(); $caixa.hide(); });[m
+     $marca.change(function () { $id.val(''); $busca.val(''); validar(); $caixa.hide(); });[m
+ [m

@@ -196,9 +196,49 @@
 </div>
 
 </form>
+<div class="modal fade" id="modalModelo" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">Cadastrar novo modelo</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+			</div>
+			<div class="modal-body">
+				<div id="cmErro" class="alert alert-danger d-none"></div>
+				<div class="mb-3">
+					<label for="cmTipo" class="form-label">Tipo de veículo</label>
+					<select id="cmTipo" class="form-select">
+						<option value="">Selecione...</option>
+						<option value="CARRO">Carro</option>
+						<option value="MOTO">Moto</option>
+						<option value="CAMINHAO">Caminhão</option>
+						<option value="ONIBUS">Ônibus</option>
+					</select>
+				</div>
+				<div class="mb-3">
+					<label for="cmMarca" class="form-label">Marca</label>
+					<select id="cmMarca" class="form-select"></select>
+				</div>
+				<div class="mb-3 d-none" id="cmNovaMarcaBox">
+					<label for="cmNovaMarca" class="form-label">Nome da nova marca</label>
+					<input id="cmNovaMarca" type="text" maxlength="40" class="form-control" autocomplete="off" />
+				</div>
+				<div class="mb-3">
+					<label for="cmNome" class="form-label">Nome do modelo</label>
+					<input id="cmNome" type="text" maxlength="60" class="form-control" autocomplete="off" />
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+				<button type="button" id="cmSalvar" class="btn btn-primary">Cadastrar</button>
+			</div>
+		</div>
+	</div>
+</div>
 #{set 'moreScripts'}
 <script>
 $(function () {
+
     var URL = '@{Catalogo.modelos()}';
     var $form = $('#formSeguro');
     var $tipo = $('#tipo');
@@ -241,9 +281,20 @@ $(function () {
                 })
                 .appendTo($caixa);
         });
-        if (lista.length === 0) {
-            $('<div class="list-group-item text-muted">Nenhum modelo compatível</div>').appendTo($caixa);
-        }
+		if (lista.length === 0) {
+		    $('<div class="list-group-item text-muted">Nenhum modelo compatível</div>').appendTo($caixa);
+		    var termo = $.trim($busca.val());
+		    if (termo) {
+		        $('<button type="button" class="list-group-item list-group-item-action text-primary"></button>')
+		            .html('<i class="bi bi-plus-circle"></i> ')
+		            .append(document.createTextNode('Cadastrar "' + termo + '" como novo modelo'))
+		            .mousedown(function (e) {
+		                e.preventDefault();
+		                abrirCadastro(termo);
+		            })
+		            .appendTo($caixa);
+		    }
+		}
         var digitado = $.trim($busca.val()).toLowerCase();
         var exatos = $.grep(lista, function (m) { return m.nome.toLowerCase() === digitado; });
         if (digitado && exatos.length === 1) $id.val(exatos[0].id);
@@ -280,7 +331,78 @@ $(function () {
             if (ultimaLista.length) escolher(ultimaLista[0]);
         }
     });
+	// ---- cadastro rápido de modelo (modal) ----
+	var URL_CRIAR = '@{Catalogo.criarModelo()}';
+	var TOKEN = '${session.getAuthenticityToken()}';
+	var NOVA = '__nova__';
+	var $modal = $('#modalModelo');
+	var $cmErro = $('#cmErro');
+	var $cmTipo = $('#cmTipo');
+	var $cmMarca = $('#cmMarca');
+	var $cmNovaBox = $('#cmNovaMarcaBox');
+	var $cmNova = $('#cmNovaMarca');
+	var $cmNome = $('#cmNome');
+	var $cmSalvar = $('#cmSalvar');
 
+	function mostrarErroModal(msg) {
+	    $cmErro.text(msg).removeClass('d-none');
+	}
+
+	function atualizarNovaMarca() {
+	    var nova = $cmMarca.val() === NOVA;
+	    $cmNovaBox.toggleClass('d-none', !nova);
+	    if (nova) $cmNova.focus();
+	}
+
+	function abrirCadastro(termo) {
+	    $cmErro.addClass('d-none').text('');
+	    $cmTipo.val($tipo.val() || '');
+	    $cmMarca.empty().append('<option value="">Selecione a marca...</option>');
+	    $marca.find('option').each(function () {
+	        if (this.value) $('<option></option>').val(this.value).text($(this).text()).appendTo($cmMarca);
+	    });
+	    $cmMarca.append('<option value="' + NOVA + '">+ Outra marca (nova)...</option>');
+	    $cmMarca.val($marca.val() || '');
+	    $cmNova.val('');
+	    $cmNome.val(termo);
+	    atualizarNovaMarca();
+	    $caixa.hide();
+	    bootstrap.Modal.getOrCreateInstance($modal[0]).show();
+	}
+
+	$cmMarca.change(atualizarNovaMarca);
+
+	$cmSalvar.click(function () {
+	    $cmErro.addClass('d-none');
+	    var nova = $cmMarca.val() === NOVA;
+	    $cmSalvar.prop('disabled', true);
+	    $.ajax({
+	        type: 'POST',
+	        url: URL_CRIAR,
+	        dataType: 'json',
+	        data: {
+	            authenticityToken: TOKEN,
+	            tipo: $cmTipo.val(),
+	            marcaId: nova ? '' : $cmMarca.val(),
+	            novaMarca: nova ? $cmNova.val() : '',
+	            nome: $cmNome.val()
+	        },
+	        success: function (m) {
+	            if (m.erro) { mostrarErroModal(m.erro); return; }
+	            if ($marca.find('option[value="' + m.marcaId + '"]').length === 0) {
+	                $('<option></option>').val(m.marcaId).text(m.marca).appendTo($marca);
+	            }
+	            escolher(m);
+	            bootstrap.Modal.getOrCreateInstance($modal[0]).hide();
+	        },
+	        error: function () {
+	            mostrarErroModal('Não foi possível cadastrar o modelo. Tente novamente.');
+	        },
+	        complete: function () {
+	            $cmSalvar.prop('disabled', false);
+	        }
+	    });
+	});
     $tipo.change(function () { $id.val(''); $busca.val(''); validar(); $caixa.hide(); });
     $marca.change(function () { $id.val(''); $busca.val(''); validar(); $caixa.hide(); });
 
