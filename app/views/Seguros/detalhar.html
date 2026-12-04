@@ -112,6 +112,10 @@
 					<span>${seguro.renovacoes}</span>
 				</li>
 				<li class="list-group-item d-flex justify-content-between">
+					<span class="text-muted"><i class="bi bi-shield-check"></i> Garantia (conforme os pagamentos)</span>
+					<span>#{situacaoCobertura s:seguro /}</span>
+				</li>
+				<li class="list-group-item d-flex justify-content-between">
 					<span class="text-muted"><i class="bi bi-cash"></i> Valor da franquia</span>
 					<span>R$ ${seguro.apolice?.valorFranquia?.format('#,##0.00') ?: 'Não informado'}</span>
 				</li>

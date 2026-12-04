@@ -1,7 +1,9 @@
 package models;
 
+import java.math.BigDecimal;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
 import javax.persistence.CascadeType;
 import javax.persistence.Column;
@@ -149,6 +151,66 @@ public class Seguro extends Model {
 	public void renovar() {
 		this.renovacoes++;
 		definirVigencia();
+	}
+
+	public BigDecimal totalPago() {
+		BigDecimal total = BigDecimal.ZERO;
+		List<Parcela> pagas = Parcela.find("contrato = ?1 and status = ?2", this, StatusParcela.PAGO).fetch();
+		for (Parcela p : pagas) {
+			total = total.add(p.valor);
+		}
+		return total;
+	}
+
+	/*
+	 * Garantia da apólice na data informada, a partir dos pagamentos
+	 * (inspirado na Lei 15.040/2024, sem o aviso formal ao segurado):
+	 * - SEM_EFEITO: a 1ª parcela estava vencida e sem pagamento;
+	 * - SUSPENSA: outra parcela vencida e sem pagamento há mais de 15 dias;
+	 * - CANCELADA: parcela vencida e sem pagamento há mais de 45 dias (15 + 30 de suspensão);
+	 * - EM_VIGOR: nenhum dos casos acima.
+	 * É calculada, não gravada: pagar a parcela em atraso faz a garantia voltar a valer.
+	 */
+	public String situacaoCoberturaEm(Date quando) {
+		Date dia = inicioDoDia(quando);
+		String resultado = "EM_VIGOR";
+		List<Parcela> parcelas = Parcela.find("contrato = ?1 order by numero", this).fetch();
+		for (Parcela p : parcelas) {
+			Date venc = inicioDoDia(p.vencimento);
+			if (!venc.before(dia)) {
+				continue; // ainda não estava vencida nessa data
+			}
+			boolean pagaAteLa = p.status == StatusParcela.PAGO && p.dataPagamento != null
+					&& !inicioDoDia(p.dataPagamento).after(dia);
+			if (pagaAteLa) {
+				continue;
+			}
+			if (p.numero == 1) {
+				return "SEM_EFEITO";
+			}
+			long atraso = Math.round((dia.getTime() - venc.getTime()) / 86400000d);
+			if (atraso > 45) {
+				resultado = "CANCELADA";
+			} else if (atraso > 15 && !"CANCELADA".equals(resultado)) {
+				resultado = "SUSPENSA";
+			}
+		}
+		return resultado;
+	}
+
+	public String situacaoCobertura() {
+		return situacaoCoberturaEm(new Date());
+	}
+
+	public static String descricaoCobertura(String situacao) {
+		if ("SEM_EFEITO".equals(situacao)) {
+			return "sem efeito (a 1ª parcela não foi paga no vencimento)";
+		} else if ("SUSPENSA".equals(situacao)) {
+			return "suspensa (parcela em atraso há mais de 15 dias)";
+		} else if ("CANCELADA".equals(situacao)) {
+			return "cancelada (parcela em atraso há mais de 45 dias)";
+		}
+		return "em vigor";
 	}
 
 	private static Date inicioDoDia(Date d) {

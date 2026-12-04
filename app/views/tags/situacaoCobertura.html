@@ -1,0 +1,5 @@
+%{ sit = _s.situacaoCobertura() }%
+#{if sit == 'SEM_EFEITO'}<span class="badge text-bg-danger">Sem efeito</span>#{/if}
+#{elseif sit == 'CANCELADA'}<span class="badge text-bg-dark">Cancelada</span>#{/elseif}
+#{elseif sit == 'SUSPENSA'}<span class="badge text-bg-warning">Suspensa</span>#{/elseif}
+#{else}<span class="badge text-bg-success">Em vigor</span>#{/else}

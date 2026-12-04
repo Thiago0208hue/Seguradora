@@ -81,6 +81,11 @@ public class Sinistros extends Controller {
 		Auditoria.registrar(operador, AcaoAuditoria.CRIAR, "Sinistro", sinistro.id);
 
 		flash.success("Sinistro registrado com sucesso!");
+		String garantia = seguro.situacaoCoberturaEm(sinistro.dataOcorrencia);
+		if (!"EM_VIGOR".equals(garantia)) {
+			flash.error("Atenção: na data da ocorrência a garantia estava "
+					+ Seguro.descricaoCobertura(garantia) + ". O sinistro não poderá ser aprovado.");
+		}
 		detalhar(sinistro.id);
 	}
 
@@ -104,6 +109,16 @@ public class Sinistros extends Controller {
 		if (texto.length() > 1000) {
 			flash.error("O parecer pode ter no máximo 1000 caracteres.");
 			detalhar(id);
+		}
+
+		if (resultado == StatusSinistro.APROVADO) {
+			// sinistro ocorrido com a garantia sem efeito, suspensa ou cancelada não é pago
+			String garantia = sinistro.seguro.situacaoCoberturaEm(sinistro.dataOcorrencia);
+			if (!"EM_VIGOR".equals(garantia)) {
+				flash.error("Não é possível aprovar: na data da ocorrência a garantia estava "
+						+ Seguro.descricaoCobertura(garantia) + ".");
+				detalhar(id);
+			}
 		}
 
 		Login operador = Autenticador.operadorAtual();

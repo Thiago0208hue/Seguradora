@@ -85,6 +85,25 @@ public class Seguros extends Controller {
 					"O ano de fabricação não pode ser posterior ao ano da contratação.");
 		}
 
+		if (novo) {
+			// o prêmio não pode ser cobrado de uma vigência que já terminou
+			Calendar fimVigencia = Calendar.getInstance();
+			fimVigencia.setTime(seguro.dataContratacao);
+			fimVigencia.add(Calendar.YEAR, 1);
+			Calendar hoje = Calendar.getInstance();
+			hoje.set(Calendar.HOUR_OF_DAY, 0);
+			hoje.set(Calendar.MINUTE, 0);
+			hoje.set(Calendar.SECOND, 0);
+			hoje.set(Calendar.MILLISECOND, 0);
+			if (fimVigencia.before(hoje)) {
+				validation.addError("seguro.dataContratacao",
+						"A vigência de 12 meses a partir dessa data já teria terminado. Informe uma data dentro do último ano.");
+			}
+		} else if (Parcela.dataContratacaoConflita(seguro)) {
+			validation.addError("seguro.dataContratacao",
+					"A data de contratação não pode ser alterada depois que há parcela paga.");
+		}
+
 		if (seguro.segurado.status == Status.INATIVO) {
 			validation.addError("seguro.segurado", "O segurado selecionado foi removido.");
 		}
@@ -136,6 +155,11 @@ public class Seguros extends Controller {
 		Auditoria.registrar(Autenticador.operadorAtual(), AcaoAuditoria.REMOVER, "Seguro", seguro.id);
 
 		flash.success("Apólice removida com sucesso!");
+		java.math.BigDecimal pago = seguro.totalPago();
+		if (pago.signum() > 0) {
+			flash.error("Esta apólice já recebeu R$ " + String.format(new java.util.Locale("pt", "BR"), "%,.2f", pago)
+					+ ". O estorno do valor proporcional ao período não utilizado (menos IOF) precisa ser tratado manualmente.");
+		}
 		listar(null);
 	}
 

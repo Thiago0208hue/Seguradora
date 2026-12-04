@@ -3,7 +3,11 @@ package controllers;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import models.AcaoAuditoria;
 import models.Auditoria;
@@ -44,6 +48,24 @@ public class Financeiro extends Controller {
 			}
 		}
 
+		// o pagamento é em ordem: só a menor parcela em aberto de cada apólice
+		Map<Long, Integer> primeira = new HashMap<Long, Integer>();
+		for (Parcela p : todas) {
+			if (p.status == StatusParcela.PENDENTE) {
+				Integer atual = primeira.get(p.contrato.id);
+				if (atual == null || p.numero < atual) {
+					primeira.put(p.contrato.id, p.numero);
+				}
+			}
+		}
+		Set<Long> pagaveis = new HashSet<Long>();
+		for (Parcela p : todas) {
+			if (p.status == StatusParcela.PENDENTE && primeira.get(p.contrato.id) == p.numero) {
+				pagaveis.add(p.id);
+			}
+		}
+		renderArgs.put("pagaveis", pagaveis);
+
 		// renderArgs: os três valores podem ser o mesmo objeto (BigDecimal.ZERO)
 		// e o render(...) por nome de variável confundiria os nomes.
 		renderArgs.put("parcelas", parcelas);
@@ -63,6 +85,11 @@ public class Financeiro extends Controller {
 		}
 		if (parcela.status == StatusParcela.PAGO) {
 			flash.error("Essa parcela já foi paga.");
+			listar(filtro);
+		}
+		Parcela proxima = Parcela.proximaPendente(parcela.contrato);
+		if (proxima != null && !proxima.id.equals(parcela.id)) {
+			flash.error("Pague primeiro a parcela " + proxima.rotulo() + ", que vence antes.");
 			listar(filtro);
 		}
 		parcela.status = StatusParcela.PAGO;

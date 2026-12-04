@@ -43,6 +43,7 @@
 			<th>Vencimento</th>
 			<th class="text-end">Valor</th>
 			<th>Situação</th>
+			<th>Garantia</th>
 			<th>Pago em</th>
 			<th class="text-end">Ação</th>
 		</tr>
@@ -62,9 +63,10 @@
 				#{elseif sit == 'ATRASADO'}<span class="badge text-bg-danger">Em atraso</span>#{/elseif}
 				#{else}<span class="badge text-bg-secondary">A vencer</span>#{/else}
 			</td>
+			<td>#{situacaoCobertura s:p.contrato /}</td>
 			<td>${p.dataPagamento?.format('dd/MM/yyyy HH:mm') ?: '-'}</td>
 			<td class="text-end">
-				#{if sit != 'PAGO'}
+				#{if sit != 'PAGO' && pagaveis.contains(p.id)}
 				<form action="@{Financeiro.pagar(p.id)}" method="POST" class="d-inline"
 					onsubmit="return confirm('Confirmar o pagamento da parcela ${p.rotulo()}?');">
 					#{authenticityToken /}
@@ -72,12 +74,15 @@
 					<button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check2-circle"></i> Pagar</button>
 				</form>
 				#{/if}
+				#{elseif sit != 'PAGO'}
+				<span class="text-muted small">Pague a anterior</span>
+				#{/elseif}
 			</td>
 		</tr>
 		#{/list}
 		#{else}
 		<tr>
-			<td colspan="9" class="text-center text-muted py-4"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Nenhuma parcela encontrada.</td>
+			<td colspan="10" class="text-center text-muted py-4"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Nenhuma parcela encontrada.</td>
 		</tr>
 		#{/else}
 	</tbody>

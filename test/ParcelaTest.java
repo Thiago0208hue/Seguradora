@@ -60,6 +60,12 @@ public class ParcelaTest extends UnitTest {
         List<Parcela> ps = Parcela.find("contrato = ?1 order by numero", s).fetch();
         assertEquals(12, ps.size());
         assertEquals(0, new BigDecimal("100.00").compareTo(ps.get(0).valor));
-        assertEquals(0, new BigDecimal("200.00").compareTo(ps.get(1).valor));
+        // o que falta (2400 - 100) é dividido só entre as 11 em aberto
+        assertEquals(0, new BigDecimal("209.09").compareTo(ps.get(1).valor));
+        BigDecimal soma = BigDecimal.ZERO;
+        for (Parcela p : ps) {
+            soma = soma.add(p.valor);
+        }
+        assertEquals(0, new BigDecimal("2400.00").compareTo(soma));
     }
 }
