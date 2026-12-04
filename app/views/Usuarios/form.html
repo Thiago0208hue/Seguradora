@@ -1,0 +1,54 @@
+#{extends 'main.html' /}
+#{set title:'Novo Usuário' /}
+
+<h1 class="mt-3"><i class="bi bi-person-plus"></i> Novo Usuário</h1>
+
+<hr />
+
+<form action="@{Usuarios.salvar}" method="post" class="col-md-5">
+	#{authenticityToken /}
+
+	<div class="mb-3">
+		<label for="nome" class="form-label">Nome completo</label>
+		<input id="nome" type="text" name="nome" value="${nome}" maxlength="100" required
+			class="form-control ${play.data.validation.Validation.hasError('nome') ? 'is-invalid' : ''}" />
+		#{if play.data.validation.Validation.hasError('nome')}
+			<div class="invalid-feedback">${play.data.validation.Validation.error('nome').message()}</div>
+		#{/if}
+	</div>
+
+	<div class="mb-3">
+		<label for="login" class="form-label">Login</label>
+		<input id="login" type="text" name="login" value="${login}" maxlength="50" autocomplete="off" required
+			class="form-control ${play.data.validation.Validation.hasError('login') ? 'is-invalid' : ''}" />
+		#{if play.data.validation.Validation.hasError('login')}
+			<div class="invalid-feedback">${play.data.validation.Validation.error('login').message()}</div>
+		#{/if}
+	</div>
+
+	<div class="mb-3">
+		<label for="senha" class="form-label">Senha provisória</label>
+		<input id="senha" type="password" name="senha" minlength="8" maxlength="72" autocomplete="new-password" required
+			class="form-control ${play.data.validation.Validation.hasError('senha') ? 'is-invalid' : ''}" />
+		#{if play.data.validation.Validation.hasError('senha')}
+			<div class="invalid-feedback">${play.data.validation.Validation.error('senha').message()}</div>
+		#{/if}
+		<div class="form-text">Entre 8 e 72 caracteres. Informe a senha ao usuário.</div>
+	</div>
+
+	<div class="mb-3">
+		<label for="perfil" class="form-label">Perfil de acesso</label>
+		<select id="perfil" name="perfil" required
+			class="form-select ${play.data.validation.Validation.hasError('perfil') ? 'is-invalid' : ''}">
+			<option value="USUARIO" ${perfil == 'USUARIO' ? 'selected' : ''}>Atendente</option>
+			<option value="FINANCEIRO" ${perfil == 'FINANCEIRO' ? 'selected' : ''}>Financeiro</option>
+			<option value="ADMIN" ${perfil == 'ADMIN' ? 'selected' : ''}>Administrador</option>
+		</select>
+		#{if play.data.validation.Validation.hasError('perfil')}
+			<div class="invalid-feedback">${play.data.validation.Validation.error('perfil').message()}</div>
+		#{/if}
+	</div>
+
+	<button type="submit" class="btn btn-primary">Cadastrar</button>
+	<a href="@{Usuarios.listar}" class="btn btn-outline-secondary">Cancelar</a>
+</form>

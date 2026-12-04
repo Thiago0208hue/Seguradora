@@ -19,7 +19,10 @@ public class Autenticador extends Controller {
 	// 2) O perfil (lido do banco) precisa ter permissão para esta tela.
 	@Before(priority = 2)
 	static void autorizar() {
-		if (!permitido(operadorAtual().perfil, request.controller, request.actionMethod)) {
+		Login operador = operadorAtual();
+		// o menu usa o perfil da sessão: mantém em dia se o ADMIN mudou o perfil
+		session.put("perfil", operador.perfil);
+		if (!permitido(operador.perfil, request.controller, request.actionMethod)) {
 			flash.error("Acesso restrito");
 			redirect("/");
 		}
@@ -29,6 +32,7 @@ public class Autenticador extends Controller {
 	 * ADMIN: tudo.
 	 * USUARIO (atendente): cadastra e consulta segurados e apólices; não edita nem remove.
 	 * FINANCEIRO: só o setor financeiro.
+	 * Usuarios (cadastro e perfis): só ADMIN, porque nenhum outro perfil o inclui abaixo.
 	 * A tela inicial é liberada para todos.
 	 */
 	private static boolean permitido(String perfil, String controller, String acao) {

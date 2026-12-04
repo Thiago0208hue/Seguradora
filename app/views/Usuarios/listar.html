@@ -1,0 +1,56 @@
+#{extends 'main.html' /}
+#{set title:'Usuários' /}
+
+<div class="d-flex justify-content-between align-items-center mb-3 mt-3">
+	<h1><i class="bi bi-person-gear"></i> Usuários</h1>
+	<a href="@{Usuarios.form}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Novo Usuário</a>
+</div>
+
+<div class="alert alert-info">
+	<i class="bi bi-info-circle"></i>
+	<strong>Administrador:</strong> acesso total.
+	<strong>Atendente:</strong> cadastra e consulta segurados, apólices e sinistros, sem editar nem remover.
+	<strong>Financeiro:</strong> acessa só o setor financeiro.
+</div>
+
+<table class="table table-hover align-middle shadow-sm bg-white">
+	<thead>
+		<tr>
+			<th><i class="bi bi-person"></i> Nome</th>
+			<th>Login</th>
+			<th>Perfil atual</th>
+			<th class="text-end">Alterar perfil</th>
+		</tr>
+	</thead>
+	<tbody>
+		#{list items:usuarios, as:'u'}
+		<tr>
+			<td>${u.nome ?: '-'} #{if u.id == atual.id}<span class="badge text-bg-secondary ms-1">você</span>#{/if}</td>
+			<td>${u.login}</td>
+			<td>
+				#{if u.perfil == 'ADMIN'}<span class="badge text-bg-danger">Administrador</span>#{/if}
+				#{elseif u.perfil == 'FINANCEIRO'}<span class="badge text-bg-info">Financeiro</span>#{/elseif}
+				#{else}<span class="badge text-bg-primary">Atendente</span>#{/else}
+			</td>
+			<td class="text-end">
+				#{if u.id == atual.id}
+					<span class="text-muted small">Não é possível alterar o próprio perfil</span>
+				#{/if}
+				#{else}
+				<form action="@{Usuarios.alterarPerfil(u.id)}" method="POST" class="d-inline-flex gap-2 justify-content-end">
+					#{authenticityToken /}
+					<select name="perfil" class="form-select form-select-sm w-auto" aria-label="Perfil de ${u.login}">
+						<option value="ADMIN" ${u.perfil == 'ADMIN' ? 'selected' : ''}>Administrador</option>
+						<option value="USUARIO" ${u.perfil == 'USUARIO' ? 'selected' : ''}>Atendente</option>
+						<option value="FINANCEIRO" ${u.perfil == 'FINANCEIRO' ? 'selected' : ''}>Financeiro</option>
+					</select>
+					<button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-save"></i> Salvar</button>
+				</form>
+				#{/else}
+			</td>
+		</tr>
+		#{/list}
+	</tbody>
+</table>
+
+<a href="@{Application.index}" class="btn btn-outline-secondary"><i class="bi bi-house-door"></i> Página Inicial</a>
