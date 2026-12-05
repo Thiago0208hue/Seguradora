@@ -101,8 +101,11 @@ $(function () {
         if (lista.length === 0) {
             $('<tr><td colspan="5" class="text-center text-muted py-4">Nenhum modelo encontrado.</td></tr>').appendTo($corpo);
         }
-        $total.text(lista.length + (lista.length === 100 ? '+' : '') + ' modelo(s)');
-    }
+		if (lista.length === 100) {
+		    $total.text('Mostrando os primeiros 100 modelos. Use a busca ou o filtro de tipo para ver os demais.');
+		} else {
+		    $total.text(lista.length + ' modelo(s)');
+		}    }
 
     function buscar() {
         var meu = ++contador;
